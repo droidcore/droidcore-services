@@ -22,6 +22,7 @@ final class CorefindStore {
     private static final String ALIAS="dcs-corefind-device-v1";
     private final Context context;private final SharedPreferences p;
     CorefindStore(Context c){context=c.getApplicationContext();p=context.getSharedPreferences("corefind",Context.MODE_PRIVATE);}
+    boolean hasCredentials(){return p.contains("token");}
     boolean active(){return p.contains("token")&&p.getString("device_id","").matches("[0-9a-f-]{36}");}
     String accountId(){return p.getString("account_id","");}
     String deviceId(){return p.getString("device_id","");}
@@ -49,6 +50,10 @@ final class CorefindStore {
         if(id.matches("[0-9a-f-]{36}")&&(mode.equals("account")||mode.equals("phone")||mode.equals("both")))p.edit().putString("lost_mode",state.toString()).apply();
     }
     void clear(){p.edit().clear().commit();}
+    void eraseRevokedCredentials() throws Exception {
+        if(!p.edit().clear().commit())throw new IllegalStateException("Could not clear local device enrollment");
+        KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);
+    }
     static ComponentName adminComponent(Context c){return new ComponentName(c,CorefindAdmin.class);}
     static boolean admin(Context c){DevicePolicyManager d=c.getSystemService(DevicePolicyManager.class);return d!=null&&d.isAdminActive(adminComponent(c));}
     static boolean secure(Context c){KeyguardManager k=c.getSystemService(KeyguardManager.class);return k!=null&&k.isDeviceSecure();}

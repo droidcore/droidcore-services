@@ -9,3 +9,5 @@ DroidCore is a development preview, not a certified anti-theft or enterprise-man
 - Report suspected vulnerabilities privately through repository security reporting if available; avoid public posts containing actionable secrets or account data.
 
 The actual Corefind phone behavior, recovery compatibility across all targeted devices, and production threat model require further testing.
+
+AutoUpdate accepts only the pinned public release signer, a valid signed update manifest and a strictly newer version code. Android requires user confirmation; no silent or privileged installation occurs. Selfdestruct is a local owner-confirmed decommissioning flow scoped to one phone's device/session credentials and DCS-owned data. The separate generic removal ZIP refuses unknown APKs and unexpected files, never touches user data, and does not change screen credentials or recovery.

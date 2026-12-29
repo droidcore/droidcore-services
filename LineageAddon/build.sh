@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-version="${VERSION:-0.1.0}"
+version="${VERSION:-0.1.1}"
 revision="${BUILD_REVISION:-r1}"
 channel=''
 case "${1:-}" in

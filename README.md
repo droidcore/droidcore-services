@@ -2,7 +2,7 @@
 
 <img src="Branding/repo-header.svg" alt="DroidCore Services" width="100%">
 
-[![DCS version](https://img.shields.io/badge/DCS-0.1.0-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](DCS/)
+[![DCS version](https://img.shields.io/badge/DCS-0.1.1-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](DCS/)
 [![LineageOS target](https://img.shields.io/badge/LineageOS-18--24-167c52?style=for-the-badge&logo=lineageos&logoColor=white&labelColor=13251d)](GenericAddon/)
 [![Status](https://img.shields.io/badge/status-release%20candidate-e4a853?style=for-the-badge&labelColor=13251d)](#status)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3DDC84?style=for-the-badge&labelColor=13251d)](LICENSE)
@@ -47,9 +47,14 @@ Enable Corefind on your own device in **Settings → DroidCore Settings → Core
 
 Corefind does not request root, collect hardware serial numbers or location, bypass a screen lock, wipe devices, or override factory reset protection. Remote commands depend on the enrolled device being online and allowed to run.
 
+### AutoUpdate & Selfdestruct
+
+- **AutoUpdate:** optional daily checks for signed public updates; only the correct package, newer version, matching app signer and exact verified SHA-256 are eligible. The Android installer requires confirmation. No background APK installation or system partition changes.
+- **Selfdestruct:** locally confirm with the phone credential and type `REMOVE DROIDCORE`. Revoke this phone’s enrollment and native account session, remove its Corefind administrator, erase its local DCS credentials and profile, and stop updates. Other devices, your online account, Android credentials and personal files remain intact. Remove an ordinary app using Android App Info; direct system installations use a separate signed recovery removal package restricted to matching approved DCS and QuikMenu APKs. The app itself never performs privileged deletion.
+
 ## Distribution
 
-**v0.1.0** is the initial public development-preview release. Download the signed generic preflight and installer from [GitHub Releases](https://github.com/droidcore/droidcore-services/releases/tag/v0.1.0).
+**v0.1.1** adds AutoUpdate and Selfdestruct to the public development preview. Download the signed generic preflight, installer and optional removal package from [GitHub Releases](https://github.com/droidcore/droidcore-services/releases/tag/v0.1.1).
 
 | Channel | Scope |
 | --- | --- |
@@ -84,7 +89,7 @@ For the account API, follow [AccountServer/README.md](AccountServer/README.md). 
 
 - Account & Store — live HTTPS, browser refresh and cross-session ticket tests passed.
 - Corefind — Local lifecycle, activation-ticket replay, QR decoding, contact-message and release-policy tests cover simulated accounts and devices. Actual device ring/lock, native credential confirmation, boot recovery, and battery behavior still need testing.
-- Generic recovery — 31 simulated installer checks; signed APKs, ZIPs and checksum manifest verified. Actual generic hardware installs not yet verified.
+- Generic recovery — 40 simulated installer and removal checks; signed APKs, ZIPs and checksum manifest verified. Actual generic hardware installs not yet verified.
 - LineageOS 18–24 is a compatibility **target**. Private development installation was verified on LineageOS 24 onclite only.
 - PDCR and full custom ROM builds are future work.
 

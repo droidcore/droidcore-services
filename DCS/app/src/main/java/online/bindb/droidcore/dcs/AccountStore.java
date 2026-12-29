@@ -37,6 +37,11 @@ final class AccountStore {
  }
  String token() throws Exception {
   if(!active())throw new IllegalStateException("Session expired. Sign in again.");
+  return tokenForRevocation();
+ }
+ boolean hasCredentials(){return p.contains("token");}
+ String tokenForRevocation() throws Exception {
+  if(!hasCredentials()||!AccountApi.BASE_URL.equals(p.getString("endpoint","")))throw new SecurityException("Stored account session unavailable");
   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),Base64.NO_WRAP)));return new String(c.doFinal(Base64.decode(p.getString("token",""),Base64.NO_WRAP)),StandardCharsets.UTF_8);
  }
  void refresh(JSONObject account) {
@@ -44,4 +49,8 @@ final class AccountStore {
   p.edit().putString("display_name",account.optString("display_name")).putString("username",account.optString("username")).apply();
  }
  void clear(){String endpoint=endpoint();p.edit().clear().putString("endpoint",endpoint).commit();}
+ void eraseRevokedCredentials() throws Exception {
+  if(!p.edit().clear().commit())throw new IllegalStateException("Could not clear the local account session");
+  KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);
+ }
 }

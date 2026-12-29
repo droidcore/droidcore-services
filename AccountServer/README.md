@@ -18,7 +18,7 @@ Corefind requires explicit device enrollment, separately hashed device tokens, c
 
 ## Local tests
 
-    for test in tests.py tests_store.py tests_origin_store.py tests_dashboard.py tests_ticket_races.py tests_browser_cookie.py tests_corefind.py tests_lost_mode.py tests_activation.py tests_lost_contact.py tests_qr_roundtrip.py; do
+    for test in tests.py tests_store.py tests_origin_store.py tests_dashboard.py tests_ticket_races.py tests_browser_cookie.py tests_corefind.py tests_lost_mode.py tests_activation.py tests_lost_contact.py tests_qr_roundtrip.py tests_selfdestruct.py; do
       python "$test" || exit 1
     done
     # Optional real Chromium UI test (requires chromium, Node.js and Linux nice/ionice)

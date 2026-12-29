@@ -3,9 +3,22 @@ set -eu
 OUT="$1"; WORK="$2"; MODE="$3"
 ui() { printf 'ui_print %s\nui_print\n' "$*" >&"$OUT" 2>/dev/null || echo "$*"; }
 fail() { ui "ERROR: $*"; exit 1; }
-OWN=0; MOUNT=''; A=''; ST1=''; ST2=''; BAK1=''; REPLACED1=0; NEW1=0; NEW2=0; SUCCESS=0
+OWN=0; MOUNT=''; A=''; ST1=''; ST2=''; BAK1=''; REPLACED1=0; NEW1=0; NEW2=0; SUCCESS=0; RM1=''; RM2=''
 cleanup() {
  code=$?; trap - 0
+ # Removal moves only validated package directories. If either move fails, restore both.
+ for package in DroidCoreServices DroidCoreQuikMenu; do
+  case "$package" in DroidCoreServices) removed="$RM1";; DroidCoreQuikMenu) removed="$RM2";; esac
+  [ -n "$removed" ] || continue
+  if [ -d "$removed/$package" ]; then
+   if [ "$SUCCESS" = 1 ]; then
+    rm -f "$removed/$package/$package.apk" && rmdir "$removed/$package" || { ui "Warning: original package retained in $removed"; code=1; }
+   else
+    mv "$removed/$package" "$A/$package" || { ui "Rollback failed; original $package retained in $removed. Do not remove it."; code=1; }
+   fi
+  fi
+  rmdir "$removed" 2>/dev/null || :
+ done
  if [ "$SUCCESS" = 0 ] && [ -n "$A" ]; then
   [ "$NEW1" = 0 ] || rm -f "$A/DroidCoreServices/DroidCoreServices.apk"; [ "$NEW1" = 0 ] || rmdir "$A/DroidCoreServices" 2>/dev/null || :
   [ "$NEW2" = 0 ] || rm -f "$A/DroidCoreQuikMenu/DroidCoreQuikMenu.apk"; [ "$NEW2" = 0 ] || rmdir "$A/DroidCoreQuikMenu" 2>/dev/null || :
@@ -21,12 +34,13 @@ cleanup() {
 }
 trap cleanup 0
 ui "DroidCore Generic Lineage add-on @VERSION@ ($MODE)"
-case "$MODE" in preflight|install) ;; *) fail 'Invalid updater mode';; esac
+case "$MODE" in preflight|install|remove) ;; *) fail 'Invalid updater mode';; esac
 for cmd in getprop dd od readlink grep tail cut mount umount sha256sum df mktemp cp chmod chown chcon mv sync; do command -v "$cmd" >/dev/null 2>&1 || fail "Recovery missing $cmd"; done
 # Generic release only. This package never changes bootloader/AVB flags, logical
 # partition metadata, snapshot state, encryption, or slot selection.
 [ '@BUILD_CHANNEL@' = release ] || fail 'Generic package is not a Release Build'
 APPROVED_PREVIOUS_DCS=''
+APPROVED_PREVIOUS_QUIK=''
 for cmd in blkid blockdev uname; do command -v "$cmd" >/dev/null 2>&1 || fail "Recovery missing $cmd"; done
 [ "$(id -u)" = 0 ] || fail 'Run this only in recovery'
 case "$(uname -m)" in aarch64|armv7l|armv8l|x86_64|i686|i386|riscv64) ;; *) fail 'Unrecognized recovery ABI';; esac
@@ -119,7 +133,23 @@ validate_dest() {
  fi
 }
 H1=$(sha256sum "$WORK/DroidCoreServices.apk" | cut -d' ' -f1); H2=$(sha256sum "$WORK/DroidCoreQuikMenu.apk" | cut -d' ' -f1)
-validate_dest DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_dest DroidCoreQuikMenu "$H2"
+validate_remove() {
+ name="$1"; validate_dest "$name" "$2" "${3:-}"; dir="$A/$name"
+ [ -d "$dir" ] || return 0
+ # Unknown files, hidden entries and symlinks are never removed.
+ for f in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
+  [ -e "$f" ] || [ -L "$f" ] || continue
+  [ "$f" = "$dir/$name.apk" ] && [ -f "$f" ] && [ ! -L "$f" ] || fail "Unrecognized files in $name; refusing removal"
+ done
+}
+check_apps() {
+ if [ "$MODE" = remove ]; then
+  validate_remove DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_remove DroidCoreQuikMenu "$H2" "$APPROVED_PREVIOUS_QUIK"
+ else
+  validate_dest DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_dest DroidCoreQuikMenu "$H2"
+ fi
+}
+check_apps
 set -- $(df -k "$A" | tail -n 1); [ "$#" -ge 5 ] || fail 'Cannot parse free space'; FREE="$4"; case "$FREE" in ''|*[!0-9]*) fail 'Cannot determine free space';; esac
 [ "$FREE" -ge 2048 ] || fail 'System partition lacks safe free space'
 ui "System free space: ${FREE} KiB; package hashes verified."
@@ -130,9 +160,21 @@ fi
 if [ "$OWN" = 1 ]; then
  umount "$MOUNT" || fail 'Could not release read-only test mount'; OWN=0
  mount -t ext4 -o rw "$SYS" "$MOUNT" || fail 'Could not mount ext4 system writable'; OWN=1
- select_system; validate_dest DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_dest DroidCoreQuikMenu "$H2"
+ select_system; check_apps
 else
  case ",$OPTS," in *,rw,*) ;; *) fail 'Existing system mount is read-only; refusing remount';; esac
+fi
+# Owner manually flashes this separate signed removal package after DCS revocation.
+if [ "$MODE" = remove ]; then
+ check_apps
+ if [ -d "$A/DroidCoreServices" ]; then
+  RM1=$(mktemp -d "$A/.dcs-remove.XXXXXX"); mv "$A/DroidCoreServices" "$RM1/DroidCoreServices" || fail 'DCS removal move failed'
+ fi
+ if [ -d "$A/DroidCoreQuikMenu" ]; then
+  RM2=$(mktemp -d "$A/.quik-remove.XXXXXX"); mv "$A/DroidCoreQuikMenu" "$RM2/DroidCoreQuikMenu" || fail 'QuikMenu removal move failed'
+ fi
+ [ ! -e "$A/DroidCoreServices" ] && [ ! -e "$A/DroidCoreQuikMenu" ] || fail 'Removal verification failed'
+ sync; SUCCESS=1; ui 'Matching DroidCore system APKs removed. Android credentials, boot, recovery, vendor and user data were not modified.'; exit 0
 fi
 # Stage on the same filesystem; only the exact approved prior DCS build can be atomically replaced.
 stage() { name="$1"; temp="$2"; expected="$3"; cp "$WORK/$name.apk" "$temp/$name.apk" || return 1; chown 0:0 "$temp" "$temp/$name.apk" || return 1; chmod 755 "$temp" || return 1; chmod 644 "$temp/$name.apk" || return 1; chcon u:object_r:system_file:s0 "$temp" "$temp/$name.apk" || return 1; [ "$(sha256sum "$temp/$name.apk" | cut -d' ' -f1)" = "$expected" ]; }

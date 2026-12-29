@@ -3,7 +3,7 @@ import hashlib,os,subprocess,tempfile,zipfile
 from pathlib import Path
 src=(Path(__file__).resolve().parents[1]/'src/install.sh').read_text().replace('@VERSION@','0.1.0').replace('@BUILD_CHANNEL@','release')
 count=0
-def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,lock='0',version='24.0-test',sdk='37',mode='preflight',expected=True,other_slot=False,ambiguous=False,existing=False,stage_fail=False,short='',no_vbmeta=False,missing_mapper=False):
+def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,lock='0',version='24.0-test',sdk='37',mode='preflight',expected=True,other_slot=False,ambiguous=False,existing=False,stage_fail=False,short='',no_vbmeta=False,missing_mapper=False,matching=False,extra=False,remove_fail=False,one=False,prior=False):
  global count
  with tempfile.TemporaryDirectory(prefix='dc-generic-test-') as td:
   r=Path(td);bin=r/'bin';bin.mkdir();dev=r/'dev/block';by=dev/'by-name';mp=dev/'mapper';bd=dev/'bootdevice/by-name'
@@ -20,6 +20,11 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
    h=bytearray(124);h[:4]=b'AVB0';h[123]=flags;(by/('vbmeta'+actual)).write_bytes(h)
   if existing:
    d=app/'DroidCoreServices';d.mkdir();(d/'DroidCoreServices.apk').write_bytes(b'foreign-build')
+  if matching:
+   for name in ('DroidCoreServices','DroidCoreQuikMenu'):
+    if one and name=='DroidCoreQuikMenu':continue
+    d=app/name;d.mkdir();(d/(name+'.apk')).write_bytes((name+('-prior' if prior else '-fixture')).encode())
+   if extra:(app/'DroidCoreServices'/'do-not-delete.txt').write_text('additional file')
   mounts=r/'mounts';mounts.write_text('')
   log=r/'mount-log'
   props={'ro.product.device':'fixture','ro.boot.flash.locked':lock,'ro.boot.verifiedbootstate':'orange','ro.boot.slot_suffix':slot,'ro.boot.slot':short,'ro.boot.dynamic_partitions':'true' if dynamic else 'false','ro.virtual_ab.enabled':'true' if dynamic and slot else 'false'}
@@ -31,9 +36,14 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
   shim('bootctl',f'case "$1" in get-current-slot) echo {"1" if (slot or "_"+short)=="_b" else "0"};; get-snapshot-merge-status) echo {merge};; *) exit 1;; esac')
   shim('mount',f'printf "%s\\n" "$*" >> "{log}"');shim('umount','exit 0');shim('chown','exit 0')
   shim('chcon','case "$*" in *DroidCoreQuikMenu.apk*) exit 1;; esac' if stage_fail else 'exit 0')
+  if remove_fail:shim('mv','case "$1" in */DroidCoreQuikMenu) exit 1;; *) exec /usr/bin/mv "$@";; esac')
   script=r/'installer.sh'
   # Only test harness substitutes paths and regular fixture files for block nodes.
-  script.write_text(src.replace('/dev/block',str(dev)).replace('/proc/mounts',str(mounts)).replace('[ -b ','[ -f '))
+  test_src=src
+  if prior:
+   for field,name in [('APPROVED_PREVIOUS_DCS','DroidCoreServices'),('APPROVED_PREVIOUS_QUIK','DroidCoreQuikMenu')]:
+    test_src=test_src.replace(field+"=''",field+"='"+hashlib.sha256((name+'-prior').encode()).hexdigest()+"'")
+  script.write_text(test_src.replace('/dev/block',str(dev)).replace('/proc/mounts',str(mounts)).replace('[ -b ','[ -f '))
   env={**os.environ,'PATH':str(bin)+':'+os.environ['PATH']}
   before={str(f.relative_to(app)):f.read_bytes() for f in app.rglob('*') if f.is_file()}
   result=subprocess.run(['sh',str(script),'1',str(work),mode],env=env,capture_output=True,text=True,timeout=10)
@@ -41,9 +51,10 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
   assert ok==expected,(label,result.returncode,result.stdout,result.stderr)
   after={str(f.relative_to(app)):f.read_bytes() for f in app.rglob('*') if f.is_file()}
   if mode=='preflight' or not expected:assert after==before,(label,after,before)
+  elif mode=='remove':assert not after,(label,after)
   else:assert set(after)=={'DroidCoreServices/DroidCoreServices.apk','DroidCoreQuikMenu/DroidCoreQuikMenu.apk'}
   if mode=='preflight':assert not log.exists() or ' -o rw ' not in log.read_text()
-  assert not any('.dcs-stage.' in p.name or '.quik-stage.' in p.name for p in app.iterdir())
+  assert not any('.dcs-stage.' in p.name or '.quik-stage.' in p.name or '.dcs-remove.' in p.name or '.quik-remove.' in p.name for p in app.iterdir())
   print('PASS',label);count+=1
 run_case('legacy ext4 preflight')
 run_case('static A/B slot A',slot='_a')
@@ -70,4 +81,13 @@ run_case('generic direct install stages two apps',mode='install')
 run_case('dynamic direct install stages two apps',mode='install',slot='_b',dynamic=True)
 run_case('failed second stage rolls back all new files',mode='install',stage_fail=True,expected=False)
 for v,sdk in [('18.1','30'),('19.1','32'),('20.0','33'),('21.0','34'),('22.0','35'),('23.0','36'),('24.0','37')]:run_case('Lineage '+v,version=v,sdk=sdk)
+run_case('remove matching public packages',mode='remove',matching=True)
+run_case('remove exact signed prior system packages',mode='remove',matching=True,prior=True)
+run_case('remove only already-present matching DCS',mode='remove',matching=True,one=True)
+run_case('remove when both already absent',mode='remove')
+run_case('removal rejects unknown build',mode='remove',existing=True,expected=False)
+run_case('removal refuses additional files',mode='remove',matching=True,extra=True,expected=False)
+run_case('second removal move fails and restores first',mode='remove',matching=True,remove_fail=True,expected=False)
+run_case('remove A/B dynamic ext4 matching',mode='remove',matching=True,slot='_a',dynamic=True)
+run_case('removal refuses EROFS',mode='remove',matching=True,fs='erofs',expected=False)
 print(count,'isolated installer simulations passed (not hardware tests).')
