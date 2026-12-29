@@ -1,0 +1,14 @@
+DroidCore Services
+Copyright 2026 DroidCore Project
+
+Original DroidCore source code is licensed under Apache License, Version 2.0.
+
+Android robot artwork in Branding and application icons is modified from
+Google's Android robot artwork, licensed under Creative Commons Attribution 3.0
+(https://creativecommons.org/licenses/by/3.0/). The Android name is a trademark
+of Google LLC. DroidCore is independent of Google.
+Brand guidance: https://developer.android.com/distribute/marketing-tools/brand-guidelines
+
+The Gradle wrapper is redistributed under its own embedded license.
+LineageOS, F-Droid, Magisk and other third-party projects retain their own licenses
+and marks. No third-party apps, proprietary system images or ROM files are bundled.

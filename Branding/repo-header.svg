@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="246" viewBox="0 0 1000 246">
+<title>DroidCore Services — Own your Android experience</title>
+<defs><linearGradient id="background" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0b1513"/><stop offset="1" stop-color="#102923"/></linearGradient><pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#64dd9d" stroke-opacity=".10"/></pattern></defs>
+<rect width="1000" height="246" rx="18" fill="url(#background)"/><rect width="1000" height="246" rx="18" fill="url(#grid)"/><rect x="1" y="1" width="998" height="244" rx="17" fill="none" stroke="#2c7150" stroke-width="2"/>
+<path d="M28 52V28h24 M948 218h24v-24" stroke="#3ddc84" stroke-width="3" fill="none"/>
+<g transform="translate(48 49) scale(1.13)">
+<title>DroidCore robot with a settings cog</title>
+<desc>Modified from Google's Android robot artwork, used under CC BY 3.0. DroidCore is independent of Google. See https://developer.android.com/distribute/marketing-tools/brand-guidelines for required attribution and branding guidance.</desc>
+<g fill="#3DDC84" stroke-linecap="round">
+  <path stroke="#3DDC84" stroke-width="4.2" d="M43 25 35 12 M85 25 93 12"/>
+  <path d="M32 46 A32 30 0 0 1 96 46 Z"/>
+  <rect x="32" y="50" width="64" height="51" rx="8"/>
+  <rect x="15" y="50" width="13" height="39" rx="6.5"/><rect x="100" y="50" width="13" height="39" rx="6.5"/>
+  <rect x="42" y="93" width="13" height="25" rx="6.5"/><rect x="73" y="93" width="13" height="25" rx="6.5"/>
+</g>
+<circle cx="48.5" cy="34" r="3" fill="#FFFFFF"/><circle cx="79.5" cy="34" r="3" fill="#FFFFFF"/>
+<path fill="#176C48" fill-rule="evenodd" d="M59.03 64.99 L61.16 64.31 L60.29 60.41 L67.71 60.41 L66.84 64.31 L68.97 64.99 L68.97 64.99 L70.97 66.02 L73.11 62.65 L78.35 67.89 L74.98 70.03 L76.01 72.03 L76.01 72.03 L76.69 74.16 L80.59 73.29 L80.59 80.71 L76.69 79.84 L76.01 81.97 L76.01 81.97 L74.98 83.97 L78.35 86.11 L73.11 91.35 L70.97 87.98 L68.97 89.01 L68.97 89.01 L66.84 89.69 L67.71 93.59 L60.29 93.59 L61.16 89.69 L59.03 89.01 L59.03 89.01 L57.03 87.98 L54.89 91.35 L49.65 86.11 L53.02 83.97 L51.99 81.97 L51.99 81.97 L51.31 79.84 L47.41 80.71 L47.41 73.29 L51.31 74.16 L51.99 72.03 L51.99 72.03 L53.02 70.03 L49.65 67.89 L54.89 62.65 L57.03 66.02 L59.03 64.99 Z M64 70 A7 7 0 1 0 64 84 A7 7 0 1 0 64 70 Z"/>
+</g>
+<line x1="220" y1="48" x2="220" y2="199" stroke="#3ddc84" stroke-opacity=".33"/>
+<text x="255" y="68" fill="#70dfa1" font-size="15" font-weight="600" letter-spacing="3.6" font-family="monospace">DROIDCORE PROJECT // SERVICES</text>
+<text x="250" y="128" fill="#f3fff6" font-size="54" font-weight="700" font-family="system-ui, sans-serif">DroidCore</text>
+<text x="255" y="168" fill="#afc7b7" font-size="20" font-family="system-ui, sans-serif">Independent Android services. Your account, your device.</text>
+<text x="255" y="205" fill="#70dfa1" font-family="monospace" font-size="14" letter-spacing="2">DCS 0.1.0  /  DEVELOPMENT PREVIEW</text>
+</svg>

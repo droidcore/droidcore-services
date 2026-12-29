@@ -1,0 +1,17 @@
+     \         /
+      .-------.
+    /           \
+   |    o   o    |
+   +-------------+
+  []    _|_|_    []
+  []   /_ O _\   []
+  []    /_|_\    []
+   |             |
+   +-------------+
+      ||     ||
+      ||     ||
+
+      DROIDCORE
+
+Modified from Google's Android robot artwork (CC BY 3.0).
+Brand guidance: https://developer.android.com/distribute/marketing-tools/brand-guidelines

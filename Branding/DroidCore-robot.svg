@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>DroidCore robot with a settings cog</title>
+<desc>Modified from Google's Android robot artwork, used under CC BY 3.0. DroidCore is independent of Google. See https://developer.android.com/distribute/marketing-tools/brand-guidelines for required attribution and branding guidance.</desc>
+<g fill="#3DDC84" stroke-linecap="round">
+  <path stroke="#3DDC84" stroke-width="4.2" d="M43 25 35 12 M85 25 93 12"/>
+  <path d="M32 46 A32 30 0 0 1 96 46 Z"/>
+  <rect x="32" y="50" width="64" height="51" rx="8"/>
+  <rect x="15" y="50" width="13" height="39" rx="6.5"/><rect x="100" y="50" width="13" height="39" rx="6.5"/>
+  <rect x="42" y="93" width="13" height="25" rx="6.5"/><rect x="73" y="93" width="13" height="25" rx="6.5"/>
+</g>
+<circle cx="48.5" cy="34" r="3" fill="#FFFFFF"/><circle cx="79.5" cy="34" r="3" fill="#FFFFFF"/>
+<path fill="#176C48" fill-rule="evenodd" d="M59.03 64.99 L61.16 64.31 L60.29 60.41 L67.71 60.41 L66.84 64.31 L68.97 64.99 L68.97 64.99 L70.97 66.02 L73.11 62.65 L78.35 67.89 L74.98 70.03 L76.01 72.03 L76.01 72.03 L76.69 74.16 L80.59 73.29 L80.59 80.71 L76.69 79.84 L76.01 81.97 L76.01 81.97 L74.98 83.97 L78.35 86.11 L73.11 91.35 L70.97 87.98 L68.97 89.01 L68.97 89.01 L66.84 89.69 L67.71 93.59 L60.29 93.59 L61.16 89.69 L59.03 89.01 L59.03 89.01 L57.03 87.98 L54.89 91.35 L49.65 86.11 L53.02 83.97 L51.99 81.97 L51.99 81.97 L51.31 79.84 L47.41 80.71 L47.41 73.29 L51.31 74.16 L51.99 72.03 L51.99 72.03 L53.02 70.03 L49.65 67.89 L54.89 62.65 L57.03 66.02 L59.03 64.99 Z M64 70 A7 7 0 1 0 64 84 A7 7 0 1 0 64 70 Z"/>
+</svg>

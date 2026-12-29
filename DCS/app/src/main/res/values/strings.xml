@@ -1,0 +1,4 @@
+<resources>
+    <string name="dc_settings_title">DroidCore Settings</string>
+    <string name="dc_settings_summary">Account, services and privacy</string>
+<string name="corefind_admin_description">Allows DroidCore Corefind to lock the screen. You can deactivate this administrator in Android settings at any time.</string></resources>

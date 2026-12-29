@@ -1,0 +1,47 @@
+package online.bindb.droidcore.dcs;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
+
+final class AccountStore {
+ private static final String ALIAS="dcs-account-token-v1";
+ private final SharedPreferences p;
+ AccountStore(Context c){p=c.getSharedPreferences("dcs_account",Context.MODE_PRIVATE);}
+ String endpoint(){return AccountApi.BASE_URL;}
+ String name(){return p.getString("display_name","");}
+ String username(){return p.getString("username","");}
+ String id(){return p.getString("id","");}
+ boolean active(){return AccountApi.BASE_URL.equals(p.getString("endpoint", "")) && !id().isEmpty() && p.getLong("expires",0)>System.currentTimeMillis() && p.contains("token");}
+ private SecretKey key() throws Exception {
+  KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
+  if(ks.containsAlias(ALIAS))return ((KeyStore.SecretKeyEntry)ks.getEntry(ALIAS,null)).getSecretKey();
+  KeyGenerator gen=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
+  gen.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());return gen.generateKey();
+ }
+ void save(String endpoint, JSONObject response) throws Exception {
+  AccountApi.endpoint(endpoint); JSONObject a=response.getJSONObject("account");String token=response.getString("token");
+  if(!token.matches("[A-Za-z0-9_-]{43}"))throw new IllegalArgumentException("Invalid server session");
+  long ttl=response.getLong("expires_in");if(ttl<1||ttl>604800)throw new IllegalArgumentException("Invalid session expiry");
+  Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key());byte[] encrypted=c.doFinal(token.getBytes(StandardCharsets.UTF_8));
+  if(!p.edit().putString("endpoint",endpoint).putString("id",a.getString("id")).putString("username",a.getString("username")).putString("display_name",a.getString("display_name")).putString("token",Base64.encodeToString(encrypted,Base64.NO_WRAP)).putString("iv",Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).putLong("expires",System.currentTimeMillis()+ttl*1000).commit())throw new IllegalStateException("Could not save account");
+ }
+ String token() throws Exception {
+  if(!active())throw new IllegalStateException("Session expired. Sign in again.");
+  Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),Base64.NO_WRAP)));return new String(c.doFinal(Base64.decode(p.getString("token",""),Base64.NO_WRAP)),StandardCharsets.UTF_8);
+ }
+ void refresh(JSONObject account) {
+  if(!id().equals(account.optString("id")))throw new SecurityException("Account identity mismatch");
+  p.edit().putString("display_name",account.optString("display_name")).putString("username",account.optString("username")).apply();
+ }
+ void clear(){String endpoint=endpoint();p.edit().clear().putString("endpoint",endpoint).commit();}
+}
