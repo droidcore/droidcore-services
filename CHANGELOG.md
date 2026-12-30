@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not published)
+## 0.2.0
 
 ### Added
 - Signed-in devices, recent activity, data download and account deletion, on the phone and the website.
