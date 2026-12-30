@@ -3,51 +3,58 @@ set -eu
 OUT="$1"; WORK="$2"; MODE="$3"
 ui() { printf 'ui_print %s\nui_print\n' "$*" >&"$OUT" 2>/dev/null || echo "$*"; }
 fail() { ui "ERROR: $*"; exit 1; }
-OWN=0; MOUNT=''; A=''; ST1=''; ST2=''; BAK1=''; REPLACED1=0; NEW1=0; NEW2=0; SUCCESS=0; RM1=''; RM2=''
+SELF=0; MOUNT=''; A=''; RW=0; SETRW=0; STAGE=''; BACK=''; NEW=''; SUCCESS=0
+NAMES='DroidCoreServices DroidCoreQuikMenu'
+# Deletes only the two known paths below a private work directory.
+discard() {
+ for name in $NAMES; do rm -f "$1/$name/$name.apk"; rmdir "$1/$name" 2>/dev/null || :; done
+ rmdir "$1" 2>/dev/null
+}
 cleanup() {
  code=$?; trap - 0
- # Removal moves only validated package directories. If either move fails, restore both.
- for package in DroidCoreServices DroidCoreQuikMenu; do
-  case "$package" in DroidCoreServices) removed="$RM1";; DroidCoreQuikMenu) removed="$RM2";; esac
-  [ -n "$removed" ] || continue
-  if [ -d "$removed/$package" ]; then
-   if [ "$SUCCESS" = 1 ]; then
-    rm -f "$removed/$package/$package.apk" && rmdir "$removed/$package" || { ui "Warning: original package retained in $removed"; code=1; }
-   else
-    mv "$removed/$package" "$A/$package" || { ui "Rollback failed; original $package retained in $removed. Do not remove it."; code=1; }
-   fi
-  fi
-  rmdir "$removed" 2>/dev/null || :
- done
- if [ "$SUCCESS" = 0 ] && [ -n "$A" ]; then
-  [ "$NEW1" = 0 ] || rm -f "$A/DroidCoreServices/DroidCoreServices.apk"; [ "$NEW1" = 0 ] || rmdir "$A/DroidCoreServices" 2>/dev/null || :
-  [ "$NEW2" = 0 ] || rm -f "$A/DroidCoreQuikMenu/DroidCoreQuikMenu.apk"; [ "$NEW2" = 0 ] || rmdir "$A/DroidCoreQuikMenu" 2>/dev/null || :
+ if [ "$SUCCESS" = 0 ]; then
+  for name in $NEW; do rm -f "$A/$name/$name.apk"; rmdir "$A/$name" 2>/dev/null || :; done
+  [ -z "$BACK" ] || for name in $NAMES; do
+   [ -d "$BACK/$name" ] || continue
+   mv "$BACK/$name" "$A/$name" || { ui "Rollback failed; original $name kept in $BACK. Do not remove it."; code=1; }
+  done
+  [ -z "$BACK" ] || rmdir "$BACK" 2>/dev/null || :
+ elif [ -n "$BACK" ]; then discard "$BACK" || { ui "Warning: old files kept in $BACK"; code=1; }
  fi
- if [ "$SUCCESS" = 0 ] && [ "$REPLACED1" = 1 ]; then
-  if mv -f "$BAK1/DroidCoreServices.apk" "$A/DroidCoreServices/DroidCoreServices.apk"; then REPLACED1=0; else ui 'Rollback failed; original APK retained in backup. Do not remove it.'; code=1; fi
+ [ -z "$STAGE" ] || discard "$STAGE" || :
+ if [ "$SELF" = 1 ]; then
+  sync
+  # Leave the system as recovery had it.
+  if [ "$RW" = 1 ]; then mount -t ext4 -o remount,ro "$SYS" "$MOUNT" 2>/dev/null || :; fi
+  umount "$MOUNT" || { ui 'Warning: could not unmount system. Reboot recovery before flashing anything else.'; code=1; }
+  [ "$SETRW" = 0 ] || blockdev --setro "$SYS" || :
  fi
- if [ -n "$BAK1" ] && { [ "$SUCCESS" = 1 ] || [ "$REPLACED1" = 0 ]; }; then rm -f "$BAK1/DroidCoreServices.apk"; rmdir "$BAK1" 2>/dev/null || :; fi
- if [ -n "$ST1" ]; then rm -f "$ST1/DroidCoreServices.apk"; rmdir "$ST1" 2>/dev/null || :; fi
- if [ -n "$ST2" ]; then rm -f "$ST2/DroidCoreQuikMenu.apk"; rmdir "$ST2" 2>/dev/null || :; fi
- if [ "$OWN" = 1 ]; then sync; umount "$MOUNT" || { ui 'Warning: recovery could not unmount system; reboot only after checking recovery log.'; code=1; }; fi
  exit "$code"
 }
 trap cleanup 0
 ui "DroidCore Generic Lineage add-on @VERSION@ ($MODE)"
 case "$MODE" in preflight|install|remove) ;; *) fail 'Invalid updater mode';; esac
-for cmd in getprop dd od readlink grep tail cut mount umount sha256sum df mktemp cp chmod chown chcon mv sync; do command -v "$cmd" >/dev/null 2>&1 || fail "Recovery missing $cmd"; done
+for cmd in getprop dd od readlink grep tail head cut cat mount umount sha256sum df mktemp cp chmod chown chcon mv sync id uname blockdev; do command -v "$cmd" >/dev/null 2>&1 || fail "Recovery missing $cmd"; done
 # Generic release only. This package never changes bootloader/AVB flags, logical
 # partition metadata, snapshot state, encryption, or slot selection.
 [ '@BUILD_CHANNEL@' = release ] || fail 'Generic package is not a Release Build'
 APPROVED_PREVIOUS_DCS=''
 APPROVED_PREVIOUS_QUIK=''
-for cmd in blkid blockdev uname; do command -v "$cmd" >/dev/null 2>&1 || fail "Recovery missing $cmd"; done
 [ "$(id -u)" = 0 ] || fail 'Run this only in recovery'
 case "$(uname -m)" in aarch64|armv7l|armv8l|x86_64|i686|i386|riscv64) ;; *) fail 'Unrecognized recovery ABI';; esac
 DEVICE="$(getprop ro.product.device)"; [ -n "$DEVICE" ] || DEVICE="$(getprop ro.build.product)"
 [ -n "$DEVICE" ] || fail 'Cannot identify device'
-LOCK="$(getprop ro.boot.flash.locked)"; VERIFIED="$(getprop ro.boot.verifiedbootstate)"
-case "$LOCK:$VERIFIED" in 0:*|:orange) ;; *) fail 'Cannot confirm an unlocked bootloader';; esac
+# Some recoveries rewrite these properties, so what the bootloader told the kernel comes first.
+boot_value() {
+ value=''
+ for word in $(cat /proc/cmdline 2>/dev/null); do case "$word" in "androidboot.$1="*) value="${word#*=}";; esac; done
+ if [ -z "$value" ] && [ -r /proc/bootconfig ]; then value="$(grep "^androidboot.$1 = " /proc/bootconfig | head -n1 | cut -d'"' -f2)" || :; fi
+ [ -n "$value" ] || value="$(getprop "ro.boot.$1")"
+ printf '%s' "$value"
+}
+LOCK="$(boot_value flash.locked)"; VERIFIED="$(boot_value verifiedbootstate)"
+# Phones from before verified boot report neither value. They are checked again below.
+case "$LOCK:$VERIFIED" in 0:*|:orange) OLD=0;; :) OLD=1;; *) fail 'Cannot confirm an unlocked bootloader';; esac
 SLOT="$(getprop ro.boot.slot_suffix)"; SHORT="$(getprop ro.boot.slot)"
 case "$SHORT" in ''|a|b) ;; *) fail 'Invalid boot slot';; esac
 case "$SLOT" in ''|_a|_b) ;; *) fail 'Invalid boot slot suffix';; esac
@@ -69,124 +76,152 @@ resolve_block() {
   FOUND="$v"
  done
 }
+# Prints bytes of a file or partition in octal, such as "123 357". Every recovery's od knows -b.
+bytes() { dd if="$1" bs=1 skip="$2" count="$3" 2>/dev/null | od -b | { read -r position values; echo $values; }; }
+number() { digits="$1"; low="${digits#??}"; high="${digits%??}"; middle="${digits#?}"; middle="${middle%?}"; echo $((high * 64 + middle * 8 + low)); }
+# The name is a fixed word plus the slot. Older phones only have the platform paths.
+resolve_name() { resolve_block "/dev/block/by-name/$1" "/dev/block/bootdevice/by-name/$1" /dev/block/platform/*/by-name/"$1" /dev/block/platform/*/*/by-name/"$1"; }
 resolve_block "/dev/block/mapper/system$SLOT"; SYS="$FOUND"; LAYOUT=static
 if [ -n "$SYS" ]; then LAYOUT=dynamic; fi
 if [ "$(getprop ro.boot.dynamic_partitions)" = true ] || [ -b /dev/block/by-name/super ] || [ -b /dev/block/bootdevice/by-name/super ]; then
  [ "$LAYOUT" = dynamic ] || fail 'Dynamic system is not mapped by recovery; no partition writes'
 fi
 if [ -z "$SYS" ]; then
- resolve_block "/dev/block/by-name/system$SLOT" "/dev/block/bootdevice/by-name/system$SLOT"
+ resolve_name "system$SLOT"
  SYS="$FOUND"
 fi
 [ -n "$SYS" ] || fail 'No exact system partition for current slot'
+# The update engine keeps its state in the metadata partition. Field 1 is written only while an update is pending.
+metadata_idle() {
+ for node in /dev/block/mapper/*-cow /dev/block/mapper/*-cow-img /dev/block/mapper/*-base /dev/block/mapper/*-src; do [ ! -e "$node" ] || return 1; done
+ dir=''; own=0
+ while read -r dev target rest; do [ "$target" != /metadata ] || dir=/metadata; done < /proc/mounts
+ if [ -z "$dir" ]; then
+  resolve_name metadata
+  [ -n "$FOUND" ] || return 1
+  dir="$WORK/metadata"; mkdir -p "$dir"
+  mount -t ext4 -o ro "$FOUND" "$dir" 2>/dev/null || mount -t f2fs -o ro "$FOUND" "$dir" 2>/dev/null || { rmdir "$dir"; return 1; }
+  own=1
+ fi
+ idle=0
+ if [ -s "$dir/ota/state" ]; then case "$(bytes "$dir/ota/state" 0 1)" in 010) idle=1;; esac; fi
+ if [ "$own" = 1 ]; then umount "$dir" && rmdir "$dir" || return 1; fi
+ return "$idle"
+}
 if [ "$LAYOUT" = dynamic ] && [ -n "$SLOT" ] || [ "$(getprop ro.virtual_ab.enabled)" = true ]; then
- command -v bootctl >/dev/null 2>&1 || fail 'Cannot verify snapshot merge state'
- MERGE="$(bootctl get-snapshot-merge-status 2>/dev/null)" || fail 'Cannot verify snapshot merge state'
- case "$MERGE" in none|NONE) ;; *) fail "Snapshot state not idle ($MERGE); finish OTA and boot first";; esac
+ MERGE=''
+ if command -v bootctl >/dev/null 2>&1; then MERGE="$(bootctl get-snapshot-merge-status 2>/dev/null)" || MERGE=''; fi
+ case "$MERGE" in
+  none|NONE) ;;
+  '') metadata_idle || fail 'A system update may still be pending. Start Android once, then try again';;
+  *) fail "Snapshot state not idle ($MERGE); finish OTA and boot first";;
+ esac
 fi
 ui "Device $DEVICE, layout $LAYOUT, slot ${SLOT:-single}, system $SYS"
-TYPE="$(blkid "$SYS" 2>/dev/null)" || fail 'Cannot identify system filesystem'
-case "$TYPE" in *'TYPE="erofs"'*) fail 'EROFS is read-only. Use existing-Magisk module or ROM integration.';; *'TYPE="ext4"'*) ;; *) fail 'System is not ext4';; esac
-[ "$(blockdev --getro "$SYS" 2>/dev/null)" = 0 ] || fail 'System block mapping is read-only. No block flags changed; use module or ROM integration.'
-resolve_block "/dev/block/by-name/vbmeta$SLOT" "/dev/block/bootdevice/by-name/vbmeta$SLOT"; VBM="$FOUND"
-[ -n "$VBM" ] || fail 'Cannot verify vbmeta safety; use module or ROM integration'
-[ "$(dd if="$VBM" bs=4 count=1 2>/dev/null)" = AVB0 ] || fail 'Unrecognized vbmeta header'
-set -- $(od -An -tu1 -j120 -N4 "$VBM")
-[ "$#" = 4 ] && [ "$1" = 0 ] && [ "$2" = 0 ] && [ "$3" = 0 ] || fail 'Invalid vbmeta flags'
-case "$4" in 1|3) ;; *) fail 'System hashtree verification is enabled; no AVB modifications performed';; esac
+# Recoveries rarely ship blkid, so the superblock is read directly.
+if [ "$(bytes "$SYS" 1024 4)" = '342 341 365 340' ]; then fail 'EROFS is read-only. Use existing-Magisk module or ROM integration.'; fi
+[ "$(bytes "$SYS" 1080 2)" = '123 357' ] || fail 'System is not ext4'
+# Shared blocks (read-only compatible flag 0x4000) cannot be written.
+case "$(bytes "$SYS" 1125 1)" in 1??|3??) fail 'System uses shared blocks and cannot be written. Use existing-Magisk module or ROM integration.';; esac
+READONLY="$(blockdev --getro "$SYS" 2>/dev/null)" || fail 'Cannot read system block state'
+[ "$READONLY" = 0 ] || [ "$LAYOUT" = dynamic ] || fail 'System partition is read-only'
+resolve_name "vbmeta$SLOT"; VBM="$FOUND"
+if [ -n "$VBM" ]; then
+ [ "$OLD" = 0 ] || fail 'Cannot confirm an unlocked bootloader'
+ [ "$(bytes "$VBM" 0 4)" = '101 126 102 060' ] || fail 'Unrecognized vbmeta header'
+ case "$(bytes "$VBM" 120 4)" in '000 000 000 001'|'000 000 000 002'|'000 000 000 003') ;; *) fail 'System hashtree verification is enabled; no AVB modifications performed';; esac
+else
+ # Older phones have no vbmeta. Their verity data, if any, directly follows the filesystem.
+ [ "$LAYOUT" = static ] && [ -z "$(getprop ro.boot.vbmeta.digest)" ] || fail 'Cannot verify vbmeta safety; use module or ROM integration'
+ set -- $(bytes "$SYS" 1028 4) $(bytes "$SYS" 1048 1)
+ [ "$#" = 5 ] || fail 'Cannot read system size'
+ KIB=$((($(number "$1") + $(number "$2") * 256 + $(number "$3") * 65536 + $(number "$4") * 16777216) << $(number "$5")))
+ case "$(dd if="$SYS" bs=1024 skip="$KIB" count=1 2>/dev/null | od -b | { read -r position values; echo $values; })" in '001 260 001 260'*) false;; esac || fail 'System verification (dm-verity) is enabled; nothing was changed'
+fi
 # Verify embedded APK payloads before any mount operation.
 (cd "$WORK" && sha256sum -c SHA256SUMS >/dev/null) || fail 'Payload integrity check failed'
-# Reuse an existing ext4 system mount, but never remount a recovery-owned mount.
-OPTS=''; COUNT=0
-while read -r dev target fs opts ignored; do
- [ -b "$dev" ] || continue
- [ "$(readlink -f "$dev")" = "$SYS" ] || continue
- COUNT=$((COUNT+1)); MOUNT="$target"; OPTS="$opts"; [ "$fs" = ext4 ] || fail 'System filesystem is not ext4'
+# Work in a private mount, whatever recovery has mounted already. Same options as an existing mount, or Linux refuses.
+WAS_RW=0
+while read -r dev target fs opts rest; do
+ [ -b "$dev" ] && [ "$(readlink -f "$dev")" = "$SYS" ] || continue
+ case ",$opts," in *,rw,*) WAS_RW=1;; esac
 done < /proc/mounts
-[ "$COUNT" -le 1 ] || fail 'Ambiguous system mount'
-if [ "$COUNT" = 0 ]; then
- MOUNT="$WORK/system"; mkdir -p "$MOUNT"; mount -t ext4 -o ro,noload "$SYS" "$MOUNT" || fail 'Could not mount system read-only'; OWN=1; OPTS=ro
-fi
+MOUNT="$WORK/system"; mkdir -p "$MOUNT"
+if [ "$WAS_RW" = 1 ]; then mount -t ext4 "$SYS" "$MOUNT" || fail 'Could not open the mounted system'
+elif [ "$MODE" = preflight ] && mount -t ext4 -o ro,noload "$SYS" "$MOUNT" 2>/dev/null; then :
+else mount -t ext4 -o ro "$SYS" "$MOUNT" || fail 'Could not mount system read-only'; fi
+SELF=1
 select_system() {
  SYSTEM=''
  for candidate in "$MOUNT/system" "$MOUNT"; do if [ -d "$candidate/app" ] && [ ! -L "$candidate" ] && [ ! -L "$candidate/app" ]; then SYSTEM="$candidate"; break; fi; done
  [ -n "$SYSTEM" ] || fail 'Could not identify installed system app directory'
  A="$SYSTEM/app"
  VERSION=''
- for f in "$SYSTEM/build.prop" "$SYSTEM/product/etc/build.prop" "$SYSTEM/product/build.prop" "$SYSTEM/system_ext/etc/build.prop"; do
+ for f in "$SYSTEM/build.prop" "$SYSTEM/product/etc/build.prop" "$SYSTEM/product/build.prop" "$SYSTEM/system_ext/etc/build.prop" "$SYSTEM/etc/prop.default"; do
   if [ -f "$f" ]; then v=$(grep '^ro.lineage.version=' "$f" | head -n1 | cut -d= -f2- || :); [ -z "$v" ] || { VERSION="$v"; break; }; fi
  done
- case "$VERSION" in 18|18.*|18-*|19|19.*|19-*|20|20.*|20-*|21|21.*|21-*|22|22.*|22-*|23|23.*|23-*|24|24.*|24-*) ;; *) fail "Installed LineageOS 18–24 not confirmed: $VERSION";; esac
+ case "$VERSION" in 17.1|17.1-*|18|18.*|18-*|19|19.*|19-*|20|20.*|20-*|21|21.*|21-*|22|22.*|22-*|23|23.*|23-*|24|24.*|24-*) ;; *) fail "Installed LineageOS 17.1–24 not confirmed: $VERSION";; esac
  SDK=''
  for f in "$SYSTEM/build.prop" "$SYSTEM/etc/build.prop"; do
   if [ -f "$f" ]; then SDK="$(grep '^ro.build.version.sdk=' "$f" | head -n1 | cut -d= -f2- || :)"; [ -z "$SDK" ] || break; fi
  done
- case "$SDK" in 30|31|32|33|34|35|36|37) ;; *) fail "Unsupported or unknown Android SDK: $SDK";; esac
+ case "$SDK" in 29|30|31|32|33|34|35|36|37) ;; *) fail "Unsupported or unknown Android SDK: $SDK";; esac
 }
 select_system; ui "Detected LineageOS $VERSION on $DEVICE; verified ext4 partition."
-validate_dest() {
- dir="$A/$1"; apk="$dir/$1.apk"; expected="$2"; prior="${3:-}"
- [ ! -L "$dir" ] || fail "Existing $1 path is a symlink"
- if [ -e "$dir" ]; then
-  [ -d "$dir" ] && [ -f "$apk" ] && [ ! -L "$apk" ] || fail "Unknown existing $1 directory"
-  actual="$(sha256sum "$apk" | cut -d' ' -f1)"; { [ "$actual" = "$expected" ] || { [ -n "$prior" ] && [ "$actual" = "$prior" ]; }; } || fail "Different $1 build already exists; refusing to overwrite"
- fi
-}
 H1=$(sha256sum "$WORK/DroidCoreServices.apk" | cut -d' ' -f1); H2=$(sha256sum "$WORK/DroidCoreQuikMenu.apk" | cut -d' ' -f1)
-validate_remove() {
- name="$1"; validate_dest "$name" "$2" "${3:-}"; dir="$A/$name"
- [ -d "$dir" ] || return 0
- # Unknown files, hidden entries and symlinks are never removed.
+hash_of() { sha256sum "$1" | cut -d' ' -f1; }
+# Sets STATE to absent, same or earlier. Anything DroidCore did not install stops here.
+inspect() {
+ name="$1"; dir="$A/$name"; STATE=absent
+ case "$name" in DroidCoreServices) want="$H1"; earlier="$APPROVED_PREVIOUS_DCS";; *) want="$H2"; earlier="$APPROVED_PREVIOUS_QUIK";; esac
+ [ ! -L "$dir" ] || fail "Existing $name path is a symlink"
+ [ -e "$dir" ] || return 0
+ [ -d "$dir" ] && [ -f "$dir/$name.apk" ] && [ ! -L "$dir/$name.apk" ] || fail "Unknown existing $name directory"
  for f in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
   [ -e "$f" ] || [ -L "$f" ] || continue
-  [ "$f" = "$dir/$name.apk" ] && [ -f "$f" ] && [ ! -L "$f" ] || fail "Unrecognized files in $name; refusing removal"
+  [ "$f" = "$dir/$name.apk" ] || fail "Unrecognized files in $name; nothing was changed"
  done
+ actual="$(hash_of "$dir/$name.apk")"
+ [ "$actual" != "$want" ] || { STATE=same; return 0; }
+ for known in $earlier; do [ "$actual" != "$known" ] || { STATE=earlier; return 0; }; done
+ fail "Different $name build already exists; refusing to overwrite"
 }
-check_apps() {
- if [ "$MODE" = remove ]; then
-  validate_remove DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_remove DroidCoreQuikMenu "$H2" "$APPROVED_PREVIOUS_QUIK"
- else
-  validate_dest DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"; validate_dest DroidCoreQuikMenu "$H2"
- fi
-}
-check_apps
-set -- $(df -k "$A" | tail -n 1); [ "$#" -ge 5 ] || fail 'Cannot parse free space'; FREE="$4"; case "$FREE" in ''|*[!0-9]*) fail 'Cannot determine free space';; esac
-[ "$FREE" -ge 2048 ] || fail 'System partition lacks safe free space'
+for name in $NAMES; do inspect "$name"; done
+FREE=''; previous=''
+for field in $(df -k "$A" | tail -n 1); do case "$field" in *%) FREE="$previous"; break;; esac; previous="$field"; done
+case "$FREE" in ''|*[!0-9]*) fail 'Cannot determine free space';; esac
+[ "$MODE" = remove ] || [ "$FREE" -ge 2048 ] || fail 'System partition lacks safe free space'
 ui "System free space: ${FREE} KiB; package hashes verified."
-if [ "$MODE" = preflight ]; then
- if [ "$OWN" = 0 ]; then case ",$OPTS," in *,rw,*) ;; *) fail 'Existing system mount is read-only. Install would stop.';; esac; fi
- ui 'Preflight passed. No system files changed.'; SUCCESS=1; exit 0
+if [ "$MODE" = preflight ]; then ui 'Preflight passed. No system files changed.'; SUCCESS=1; exit 0; fi
+if [ "$WAS_RW" = 0 ]; then
+ # Recovery maps logical partitions read-only. This lasts until cleanup and changes no metadata.
+ if [ "$READONLY" != 0 ]; then blockdev --setrw "$SYS" 2>/dev/null || fail 'System block mapping is read-only; use module or ROM integration'; SETRW=1; fi
+ RW=1
+ mount -t ext4 -o remount,rw "$SYS" "$MOUNT" || fail 'Could not make system writable. Nothing was changed'
 fi
-if [ "$OWN" = 1 ]; then
- umount "$MOUNT" || fail 'Could not release read-only test mount'; OWN=0
- mount -t ext4 -o rw "$SYS" "$MOUNT" || fail 'Could not mount ext4 system writable'; OWN=1
- select_system; check_apps
-else
- case ",$OPTS," in *,rw,*) ;; *) fail 'Existing system mount is read-only; refusing remount';; esac
+label() { chcon u:object_r:system_file:s0 "$@"; }
+if [ "$MODE" = install ]; then
+ STAGE=$(mktemp -d "$A/.dc-stage.XXXXXX") || fail 'System is not writable. Nothing was changed'
+ for name in $NAMES; do
+  inspect "$name"; [ "$STATE" != same ] || continue
+  new="$STAGE/$name"; mkdir "$new" && cp "$WORK/$name.apk" "$new/$name.apk" || fail "Could not copy $name"
+  chown 0:0 "$new" "$new/$name.apk" && chmod 755 "$new" && chmod 644 "$new/$name.apk" && label "$new" "$new/$name.apk" || fail "Could not prepare $name"
+  case "$name" in DroidCoreServices) want="$H1";; *) want="$H2";; esac
+  [ "$(hash_of "$new/$name.apk")" = "$want" ] || fail "$name was not copied correctly"
+ done
 fi
-# Owner manually flashes this separate signed removal package after DCS revocation.
-if [ "$MODE" = remove ]; then
- check_apps
- if [ -d "$A/DroidCoreServices" ]; then
-  RM1=$(mktemp -d "$A/.dcs-remove.XXXXXX"); mv "$A/DroidCoreServices" "$RM1/DroidCoreServices" || fail 'DCS removal move failed'
- fi
- if [ -d "$A/DroidCoreQuikMenu" ]; then
-  RM2=$(mktemp -d "$A/.quik-remove.XXXXXX"); mv "$A/DroidCoreQuikMenu" "$RM2/DroidCoreQuikMenu" || fail 'QuikMenu removal move failed'
- fi
- [ ! -e "$A/DroidCoreServices" ] && [ ! -e "$A/DroidCoreQuikMenu" ] || fail 'Removal verification failed'
- sync; SUCCESS=1; ui 'Matching DroidCore system APKs removed. Android credentials, boot, recovery, vendor and user data were not modified.'; exit 0
-fi
-# Stage on the same filesystem; only the exact approved prior DCS build can be atomically replaced.
-stage() { name="$1"; temp="$2"; expected="$3"; cp "$WORK/$name.apk" "$temp/$name.apk" || return 1; chown 0:0 "$temp" "$temp/$name.apk" || return 1; chmod 755 "$temp" || return 1; chmod 644 "$temp/$name.apk" || return 1; chcon u:object_r:system_file:s0 "$temp" "$temp/$name.apk" || return 1; [ "$(sha256sum "$temp/$name.apk" | cut -d' ' -f1)" = "$expected" ]; }
-if [ ! -e "$A/DroidCoreServices" ]; then ST1=$(mktemp -d "$A/.dcs-stage.XXXXXX"); stage DroidCoreServices "$ST1" "$H1" || fail 'DCS staging failed (no existing app changed)'; elif [ "$(sha256sum "$A/DroidCoreServices/DroidCoreServices.apk" | cut -d' ' -f1)" != "$H1" ]; then
- validate_dest DroidCoreServices "$H1" "$APPROVED_PREVIOUS_DCS"
- [ -n "$APPROVED_PREVIOUS_DCS" ] || fail 'No approved previous build'
- ST1=$(mktemp -d "$A/.dcs-stage.XXXXXX"); stage DroidCoreServices "$ST1" "$H1" || fail 'DCS update staging failed'
- BAK1=$(mktemp -d "$A/.dcs-backup.XXXXXX"); cp "$A/DroidCoreServices/DroidCoreServices.apk" "$BAK1/DroidCoreServices.apk" || fail 'DCS backup failed'; chmod 644 "$BAK1/DroidCoreServices.apk"; chown 0:0 "$BAK1/DroidCoreServices.apk"; chcon u:object_r:system_file:s0 "$BAK1/DroidCoreServices.apk" || fail 'DCS backup label failed'; [ "$(sha256sum "$BAK1/DroidCoreServices.apk" | cut -d' ' -f1)" = "$APPROVED_PREVIOUS_DCS" ] || fail 'DCS backup integrity mismatch'
- REPLACED1=1; mv -f "$ST1/DroidCoreServices.apk" "$A/DroidCoreServices/DroidCoreServices.apk" || fail 'DCS atomic update failed'; rmdir "$ST1" || :; ST1=''; ui 'DCS upgraded from the approved previous signed build.'
-fi
-if [ ! -e "$A/DroidCoreQuikMenu" ]; then ST2=$(mktemp -d "$A/.quik-stage.XXXXXX"); stage DroidCoreQuikMenu "$ST2" "$H2" || fail 'QuikMenu staging failed (no existing app changed)'; fi
-if [ -n "$ST1" ]; then [ ! -e "$A/DroidCoreServices" ] || fail 'Unexpected existing DCS destination'; mv "$ST1" "$A/DroidCoreServices" || fail 'DCS move failed'; NEW1=1; ST1=''; fi
-if [ -n "$ST2" ]; then [ ! -e "$A/DroidCoreQuikMenu" ] || fail 'Unexpected existing QuikMenu destination'; mv "$ST2" "$A/DroidCoreQuikMenu" || fail 'QuikMenu move failed'; NEW2=1; ST2=''; fi
-validate_dest DroidCoreServices "$H1"; validate_dest DroidCoreQuikMenu "$H2"; sync; SUCCESS=1
-ui 'DroidCore Services installed as a hidden system app; its native Settings tile is registered. QuikMenu is installed. No boot, vbmeta, vendor, recovery, or data writes. Reboot to Android and test.'
+BACK=$(mktemp -d "$A/.dc-old.XXXXXX") || fail 'System is not writable. Nothing was changed'
+for name in $NAMES; do
+ inspect "$name"
+ if [ "$MODE" = install ] && [ "$STATE" = same ]; then continue; fi
+ if [ "$STATE" != absent ]; then mv "$A/$name" "$BACK/$name" || fail "Could not move the old $name"; fi
+ if [ "$MODE" = install ]; then NEW="$NEW $name"; mv "$STAGE/$name" "$A/$name" || fail "Could not install $name"; fi
+done
+sync
+for name in $NAMES; do
+ inspect "$name"
+ case "$MODE:$STATE" in install:same|remove:absent) ;; *) fail 'Final check failed';; esac
+done
+SUCCESS=1
+if [ "$MODE" = remove ]; then ui 'DroidCore was removed from the system. Your data, boot, recovery and vendor were not changed.'
+else ui 'DroidCore Services and QuikMenu are installed. Boot, vbmeta, vendor, recovery and data were not changed. Restart, then open Settings.'; fi

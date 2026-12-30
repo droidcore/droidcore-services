@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 [[ "${1:-}" == --release && "$#" == 1 ]] || { echo 'Main-only builds require explicit --release. PDB has been retired.'; exit 1; }
-version=0.2.1
+version=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" ../DCS/app/build.gradle)
 keys="${RELEASE_KEYS:-$PWD/keys}"
 for f in app.pk8 app.x509.pem ota.pk8 ota.x509.pem; do [[ -r "$keys/$f" ]] || { echo "Missing release signing input: $f (initialize via initialize-release-keys.sh)"; exit 1; }; done
 java="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}/bin/java"
@@ -14,6 +14,13 @@ tmp=$(mktemp -d "$PWD/.build.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 for spec in 'DCS:DroidCoreServices' 'QuikMenu:DroidCoreQuikMenu'; do
   project="${spec%:*}"; name="${spec#*:}"
+  if [[ -n "${SIGNED_APKS:-}" ]]; then
+   # Repackages apps that are already published, byte for byte.
+   cp "$SIGNED_APKS/$name.apk" "$tmp/$name.apk"
+   "$buildtools/apksigner" verify --verbose --print-certs "$tmp/$name.apk" > "$tmp/$name.cert"
+   grep -q "$(openssl x509 -in "$keys/app.x509.pem" -outform DER | sha256sum | cut -d' ' -f1)" "$tmp/$name.cert" || { echo 'Signer mismatch';exit 1; }
+   continue
+  fi
   unsigned="../$project/app/build/outputs/apk/release/app-release-unsigned.apk"
   [[ -f "$unsigned" ]] || { echo "Build $project :app:packageRelease first"; exit 1; }
   "$buildtools/zipalign" -f -p 4 "$unsigned" "$tmp/$name-aligned.apk"
@@ -26,21 +33,23 @@ test "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreServices.cert" | head 
 if [[ -f ../LineageAddon/keys/preview-ota.x509.pem ]]; then
  [[ "$(openssl x509 -in "$keys/ota.x509.pem" -noout -fingerprint -sha256)" != "$(openssl x509 -in ../LineageAddon/keys/preview-ota.x509.pem -noout -fingerprint -sha256)" ]] || { echo 'Preview OTA key refused';exit 1; }
 fi
-previous="${PREVIOUS_GENERIC_ZIP:-}"
+# Every published installer this package may upgrade from, separated by colons.
 previous_args=()
-if [[ -n "$previous" ]]; then
- [[ -f "$previous" ]] || { echo "Previous generic ZIP does not exist"; exit 1; }
- unzip -p "$previous" payload/DroidCoreServices.apk > "$tmp/previous.apk"
- previous_sig=$("$buildtools/apksigner" verify --print-certs "$tmp/previous.apk" 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1)
- [[ "$previous_sig" == "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreServices.cert" | head -1)" ]] || { echo 'Previous generic signer mismatch';exit 1; }
- unzip -p "$previous" payload/DroidCoreQuikMenu.apk > "$tmp/previous-quik.apk"
- previous_quik_sig=$("$buildtools/apksigner" verify --print-certs "$tmp/previous-quik.apk" 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1)
- [[ "$previous_quik_sig" == "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreQuikMenu.cert" | head -1)" ]] || { echo 'Previous generic QuikMenu signer mismatch';exit 1; }
- previous_args=(--previous "$tmp/previous.apk" --previous-quik "$tmp/previous-quik.apk")
-fi
+IFS=: read -r -a previous <<< "${PREVIOUS_GENERIC_ZIPS:-}"
+for zip in "${previous[@]}"; do
+ [[ -f "$zip" ]] || { echo "Previous generic ZIP does not exist: $zip"; exit 1; }
+ n=${#previous_args[@]}
+ for spec in 'DroidCoreServices:--previous' 'DroidCoreQuikMenu:--previous-quik'; do
+  name="${spec%:*}"; old="$tmp/previous-$n-$name.apk"
+  unzip -p "$zip" "payload/$name.apk" > "$old"
+  signer=$("$buildtools/apksigner" verify --print-certs "$old" 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1)
+  [[ "$signer" == "$(grep 'certificate SHA-256 digest:' "$tmp/$name.cert" | head -1)" ]] || { echo "Previous $name signer mismatch";exit 1; }
+  previous_args+=("${spec#*:}" "$old")
+ done
+done
 python build.py --version "$version" --dcs "$tmp/DroidCoreServices.apk" --quik "$tmp/DroidCoreQuikMenu.apk" --out "$tmp" "${previous_args[@]}"
 for mode in preflight install remove; do
-  name="DroidCore-Lineage18-24-generic-${mode}-v$version"
+  name="DroidCore-Lineage17.1-24-generic-${mode}-v$version"
   "$java" -Djava.library.path="$host/lib64" -jar "$host/framework/signapk.jar" -w "$keys/ota.x509.pem" "$keys/ota.pk8" "$tmp/$name-unsigned.zip" "$tmp/$name-signed.zip"
 done
 for f in "$tmp/"*-signed.zip "$tmp/"*-systemless.zip "$tmp/"*-rom-integration.zip; do install -m600 "$f" dist/; done
