@@ -29,7 +29,7 @@ The on-device tests open every screen, recreate it, and check target sizes, cont
 
 **Android 10 (0.3.0):** all 23 on-device tests.
 
-**Signed upgrade 0.2.2 to 0.3.0:** pass on Android 16.
+**Signed upgrade 0.2.2 to 0.3.0:** pass on Android 16. The published update was also found, downloaded and installed from the app's own update page, and setup installed the published F-Droid, Messages and Video.
 
 **Android 10 (0.2.2), LineageOS 17.1's version:** all 18 on-device tests, sign-in, enrollment, remote lock, the lost mode page over a PIN lock and again after a restart, before the first unlock. Signed upgrade from 0.2.1, downgrade refused.
 
