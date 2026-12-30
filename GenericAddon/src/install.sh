@@ -123,10 +123,10 @@ if [ "$LAYOUT" = dynamic ] && [ -n "$SLOT" ] || [ "$(getprop ro.virtual_ab.enabl
 fi
 ui "Device $DEVICE, layout $LAYOUT, slot ${SLOT:-single}, system $SYS"
 # Recoveries rarely ship blkid, so the superblock is read directly.
-if [ "$(bytes "$SYS" 1024 4)" = '342 341 365 340' ]; then fail 'EROFS is read-only. Use existing-Magisk module or ROM integration.'; fi
+if [ "$(bytes "$SYS" 1024 4)" = '342 341 365 340' ]; then fail 'EROFS is read-only. Use the Magisk module, if this phone has Magisk.'; fi
 [ "$(bytes "$SYS" 1080 2)" = '123 357' ] || fail 'System is not ext4'
 # Shared blocks (read-only compatible flag 0x4000) cannot be written.
-case "$(bytes "$SYS" 1125 1)" in 1??|3??) fail 'System uses shared blocks and cannot be written. Use existing-Magisk module or ROM integration.';; esac
+case "$(bytes "$SYS" 1125 1)" in 1??|3??) fail 'System uses shared blocks and cannot be written. Use the Magisk module, if this phone has Magisk.';; esac
 READONLY="$(blockdev --getro "$SYS" 2>/dev/null)" || fail 'Cannot read system block state'
 [ "$READONLY" = 0 ] || [ "$LAYOUT" = dynamic ] || fail 'System partition is read-only'
 resolve_name "vbmeta$SLOT"; VBM="$FOUND"
@@ -136,7 +136,7 @@ if [ -n "$VBM" ]; then
  case "$(bytes "$VBM" 120 4)" in '000 000 000 001'|'000 000 000 002'|'000 000 000 003') ;; *) fail 'System hashtree verification is enabled; no AVB modifications performed';; esac
 else
  # Older phones have no vbmeta. Their verity data, if any, directly follows the filesystem.
- [ "$LAYOUT" = static ] && [ -z "$(getprop ro.boot.vbmeta.digest)" ] || fail 'Cannot verify vbmeta safety; use module or ROM integration'
+ [ "$LAYOUT" = static ] && [ -z "$(getprop ro.boot.vbmeta.digest)" ] || fail 'Cannot verify vbmeta safety; use the Magisk module, if this phone has Magisk'
  set -- $(bytes "$SYS" 1028 4) $(bytes "$SYS" 1048 1)
  [ "$#" = 5 ] || fail 'Cannot read system size'
  KIB=$((($(number "$1") + $(number "$2") * 256 + $(number "$3") * 65536 + $(number "$4") * 16777216) << $(number "$5")))
@@ -204,7 +204,7 @@ ui "System free space: ${FREE} KiB; package hashes verified."
 if [ "$MODE" = preflight ]; then ui 'Preflight passed. No system files changed.'; SUCCESS=1; exit 0; fi
 if [ "$WAS_RW" = 0 ]; then
  # Recovery maps logical partitions read-only. This lasts until cleanup and changes no metadata.
- if [ "$READONLY" != 0 ]; then blockdev --setrw "$SYS" 2>/dev/null || fail 'System block mapping is read-only; use module or ROM integration'; SETRW=1; fi
+ if [ "$READONLY" != 0 ]; then blockdev --setrw "$SYS" 2>/dev/null || fail 'System block mapping is read-only; use the Magisk module, if this phone has Magisk'; SETRW=1; fi
  RW=1
  mount -t ext4 -o remount,rw "$SYS" "$MOUNT" || fail 'Could not make system writable. Nothing was changed'
 fi

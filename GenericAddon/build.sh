@@ -52,7 +52,7 @@ for mode in preflight install remove; do
   name="DroidCore-Lineage17.1-24-generic-${mode}-v$version"
   "$java" -Djava.library.path="$host/lib64" -jar "$host/framework/signapk.jar" -w "$keys/ota.x509.pem" "$keys/ota.pk8" "$tmp/$name-unsigned.zip" "$tmp/$name-signed.zip"
 done
-for f in "$tmp/"*-signed.zip "$tmp/"*-systemless.zip "$tmp/"*-rom-integration.zip; do install -m600 "$f" dist/; done
+for f in "$tmp/"*-signed.zip "$tmp/"*-magisk-module.zip "$tmp/"*-rom-builders-only.zip; do install -m600 "$f" dist/; done
 install -m600 "$keys/ota.x509.pem" dist/DroidCore-Generic-OTA-public.x509.pem
 install -m600 "$keys/app.x509.pem" dist/DroidCore-Generic-App-public.x509.pem
 # The updater trusts only this dedicated public RSA key and app signer.
@@ -60,5 +60,5 @@ install -m600 "$tmp/DroidCoreServices.apk" "dist/DroidCoreServices-v$version.apk
 python make-update-manifest.py --apk "dist/DroidCoreServices-v$version.apk" --version "$version" --aapt "$buildtools/aapt" --apksigner "$buildtools/apksigner" --out dist
 openssl dgst -sha256 -sign "$keys/ota.pk8" -keyform DER -out dist/dcs-update.sig dist/dcs-update.json
 openssl dgst -sha256 -verify <(openssl x509 -in "$keys/ota.x509.pem" -pubkey -noout) -signature dist/dcs-update.sig dist/dcs-update.json
-(cd dist; sha256sum *-v"$version"-signed.zip *-v"$version"-systemless.zip *-v"$version"-rom-integration.zip "DroidCoreServices-v$version.apk" dcs-update.json dcs-update.sig > SHA256SUMS; openssl dgst -sha256 -sign "$keys/ota.pk8" -keyform DER -out SHA256SUMS.sig SHA256SUMS)
+(cd dist; sha256sum *-v"$version"-signed.zip *-v"$version"-magisk-module.zip *-v"$version"-rom-builders-only.zip "DroidCoreServices-v$version.apk" dcs-update.json dcs-update.sig > SHA256SUMS; openssl dgst -sha256 -sign "$keys/ota.pk8" -keyform DER -out SHA256SUMS.sig SHA256SUMS)
 echo 'Generic release candidates created; no files published or flashed.'

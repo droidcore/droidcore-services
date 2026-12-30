@@ -31,12 +31,17 @@ for mode in ('preflight','install','remove'):
  # No pre-device metadata or device matching: installer detects hardware at runtime.
  with zipfile.ZipFile(path) as z:assert z.testzip() is None
 payload={**{f'system/app/{name}/{name}.apk':data for name,data in apps.items()},'system/etc/fdroid/additional_repos.json':repos}
-with zipfile.ZipFile(a.out/f'{base}-v{a.version}-systemless.zip','w') as z:
+def explain(z,name,hint):
+ write(z,'META-INF/com/google/android/update-binary',(root/'src/explain-binary').read_text().replace('@NAME@',name).replace('@HINT@',hint).encode(),True)
+ write(z,'META-INF/com/google/android/updater-script',b'#MAGISK\n')
+with zipfile.ZipFile(a.out/f'{base}-v{a.version}-magisk-module.zip','w') as z:
+ explain(z,'DroidCore module for Magisk','Install it in the Magisk app, on a phone that already has Magisk.')
  write(z,'module.prop',f'id=droidcore_generic\nname=DroidCore Generic (systemless)\nversion={a.version}\nversionCode={code}\nauthor=DroidCore Project\ndescription=Fresh release for existing Magisk on LineageOS 17.1-24; no firmware writes.\n'.encode())
  write(z,'customize.sh',(root/'src/module-customize.sh').read_bytes(),True)
  write(z,'SHA256SUMS',sums(payload))
  for name,data in payload.items():write(z,name,data)
-with zipfile.ZipFile(a.out/f'{base}-v{a.version}-rom-integration.zip','w') as z:
+with zipfile.ZipFile(a.out/f'{base}-v{a.version}-rom-builders-only.zip','w') as z:
+ explain(z,'DroidCore files for ROM builders','It is for people who build their own ROM.')
  bp=[]
  for name,data in apps.items():
   write(z,name+'.apk',data)

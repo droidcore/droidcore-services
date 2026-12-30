@@ -12,6 +12,7 @@
 
 ### Changed
 - **QuikMenu is no longer installed.** Installing 0.3.0 removes the copy that earlier packages added.
+- The `systemless` and `rom-integration` packages are now called `magisk-module` and `rom-builders-only`. In recovery they say why they can't be installed there.
 
 ## 0.2.2
 

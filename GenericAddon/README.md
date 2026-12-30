@@ -11,8 +11,8 @@ These are **preview packages**. They were tested with the real programs of TWRP,
 | `preflight` | Checks your phone and changes nothing. Flash it first |
 | `install` | Adds or updates DroidCore on a writable ext4 system |
 | `remove` | Removes exactly what `install` added |
-| `systemless` | A phone that already has Magisk. Install it in the Magisk app, not in recovery |
-| `rom-integration` | ROM builders. Not flashable |
+| `magisk-module` | A phone that already has Magisk. Install it in the Magisk app, not in recovery |
+| `rom-builders-only` | ROM builders. Recovery can’t install it |
 
 ## Flash in recovery
 
@@ -27,7 +27,7 @@ It changes nothing when it stops, and says why:
 
 | Message | Meaning |
 | --- | --- |
-| EROFS, or shared blocks | Your system can't be written. Use `systemless` or `rom-integration` |
+| EROFS, or shared blocks | Your system can't be written. Use `magisk-module` or `rom-builders-only` |
 | System hashtree verification, or dm-verity | Your ROM checks its system partition, and a change would stop it from starting. DroidCore never turns this off |
 | A system update may still be pending | Start Android once, let the update finish, then try again |
 | Different build already exists | The installed DroidCore isn't one of the published versions |
