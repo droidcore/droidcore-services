@@ -1,6 +1,7 @@
 package online.bindb.droidcore.dcs;
 
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
@@ -297,6 +298,8 @@ abstract class SettingsPage extends Activity {
         }
         return null;
     }
+    /** Rebuilding the page would otherwise send TalkBack back to the top. Only focus it already had is restored. */
+    @SuppressLint("AccessibilityFocus")
     private void restoreFocus(Object focused, Object read) {
         View f = focused == null ? null : body.findViewWithTag(focused);
         if (f != null) f.requestFocus();

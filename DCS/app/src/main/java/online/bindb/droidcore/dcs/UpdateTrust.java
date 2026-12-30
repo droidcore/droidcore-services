@@ -1,10 +1,10 @@
 package online.bindb.droidcore.dcs;
 
+import android.util.Base64;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
 import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
-import java.util.Base64;
 import java.util.Locale;
 
 /** Trust anchors are public only. No signing material exists in the APK. */
@@ -22,7 +22,7 @@ public final class UpdateTrust {
             size>0 && size<=20L*1024*1024 && validHash(hash);
     }
     public static boolean verify(byte[] bytes,byte[] sig) throws Exception {
-        return verifyWithKey(bytes,sig,Base64.getDecoder().decode(OTA_PUBLIC_KEY));
+        return verifyWithKey(bytes,sig,Base64.decode(OTA_PUBLIC_KEY,Base64.NO_WRAP));
     }
     public static boolean verifyWithKey(byte[] bytes,byte[] sig,byte[] key) throws Exception {
         Signature verifier=Signature.getInstance("SHA256withRSA");

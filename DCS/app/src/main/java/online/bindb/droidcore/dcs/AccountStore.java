@@ -30,7 +30,7 @@ final class AccountStore {
  /** Call the account service as the signed-in user. An ended session signs this phone out locally. */
  JSONObject call(String path,JSONObject body) throws Exception {
   try{return AccountApi.request(path,body,token());}
-  catch(AccountApi.ApiError e){if(e.status==401){clear();CoreProvider.changed(context);}throw e;}
+  catch(AccountApi.ApiError e){if(e.status==401){clear();CoreProvider.changed(context);throw new AccountApi.ApiError(401,context.getString(R.string.session_ended));}throw e;}
  }
  long expires(){return p.getLong("expires",0);}
  void save(JSONObject response) throws Exception {

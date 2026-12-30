@@ -46,7 +46,7 @@ public final class ActivationScannerActivity extends Activity implements Surface
         super.onCreate(state);prefix=getIntent().getStringExtra(PREFIX);if(prefix==null){finish();return;}
         
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        LinearLayout shell=new LinearLayout(this);shell.setOrientation(1);shell.setBackgroundColor(Color.BLACK);
+        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(Color.BLACK);
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         TextView title=new TextView(this);title.setText(getTitle());title.setTextColor(Color.WHITE);title.setTextSize(24);title.setGravity(Gravity.CENTER);title.setPadding(0,dp(16),0,dp(16));shell.addView(title);
         SurfaceView preview=new SurfaceView(this);holder=preview.getHolder();holder.addCallback(this);shell.addView(preview,new LinearLayout.LayoutParams(-1,0,1));

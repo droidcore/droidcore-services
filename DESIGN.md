@@ -17,7 +17,7 @@ Components use roles, never literal colors.
 
 | Role | Android 7–11 light / dark | Android 12–13 | Android 14+ |
 | --- | --- | --- | --- |
-| `dc_bg` page | `#FBFDF8` / `#101411` | `system_neutral1_10` / `900` | `system_surface_*`, or `system_surface_container_*` on 16+ |
+| `dc_bg` page | `#FBFDF8` / `#101411` | `system_neutral1_10` / `900` | `system_surface_*`, or `system_surface_container_low_*` on 16+ |
 | `dc_surface` grouped rows, fields | `#EFF2EC` / `#1C211D` | `system_neutral2_50` / `800` | `system_surface_container_*`, or `system_surface_bright_*` on 16+ |
 | `dc_text` | `#191D1A` / `#E1E3DE` | `system_neutral1_900` / `100` | `system_on_surface_*` |
 | `dc_secondary` | `#414942` / `#C1C9C0` | `system_neutral2_700` / `200` | `system_on_surface_variant_*` |
@@ -36,7 +36,7 @@ Platform font only.
 | --- | --- |
 | Page title, expanded | 36sp |
 | Page title, collapsed | 20sp |
-| Row title | 20sp on Android 12–15, 16sp otherwise |
+| Row title | 20sp on Android 12 and later, 16sp before |
 | Row summary, body | 14sp |
 | Category label | 14sp, primary color |
 | Button | 14sp medium |

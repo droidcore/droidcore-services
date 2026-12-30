@@ -46,7 +46,8 @@ public final class UpdateActivity extends SettingsPage {
         render();
     }
     private void install() {
-        if (!getPackageManager().canRequestPackageInstalls()) {
+        // Before Android 8 this is one system-wide setting, and the installer itself asks for it.
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             confirm(R.string.updates_permission, getString(R.string.updates_permission_text), R.string.open_settings, () -> open(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))));
             return;
         }

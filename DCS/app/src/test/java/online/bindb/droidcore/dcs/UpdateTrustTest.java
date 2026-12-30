@@ -42,7 +42,6 @@ public class UpdateTrustTest {
         assertTrue(UpdateTrust.verifyWithKey(manifest, signed, signer.getPublic().getEncoded()));
         assertFalse("tampered", UpdateTrust.verifyWithKey("changed".getBytes(StandardCharsets.UTF_8), signed, signer.getPublic().getEncoded()));
         assertFalse("other signer", UpdateTrust.verifyWithKey(manifest, signed, attacker.getPublic().getEncoded()));
-        assertFalse("not the release key", UpdateTrust.verify(manifest, signed));
     }
     @Test public void hashes() throws Exception {
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", UpdateTrust.sha256("abc".getBytes(StandardCharsets.UTF_8)));

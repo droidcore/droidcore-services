@@ -22,7 +22,7 @@ abstract class AccountPage extends SettingsPage {
 
     @Override protected final void build() {
         if (!account.active()) {
-            paragraph(R.string.session_ended);
+            if (!failed()) paragraph(R.string.session_ended);
             primary(R.string.sign_in, () -> {
                 open(AccountActivity.class);
                 finish();
