@@ -23,7 +23,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, and [DESIGN.md](DESIGN.md) before
     (cd AccountServer && for t in tests*.py; do python "$t" || exit 1; done)
     (cd DCS && ./gradlew :app:testDebugUnitTest :app:lintDebug)
     (cd DCS && ./gradlew :app:connectedDebugAndroidTest)   # unlocked emulator only
-    (cd QuikMenu && ./gradlew :app:testDebugUnitTest)
+    (cd QuikMenu && ./gradlew :app:testDebugUnitTest)  # retired in 0.3.0
     python GenericAddon/tests/test_installer.py
 
 To use a local server from the emulator, add `-PstagingApi=http://10.0.2.2:PORT/droidcore-account` to a debug build. Look at the result in light, dark, large text and landscape, and update `TEST_MATRIX.md` with what you really ran.

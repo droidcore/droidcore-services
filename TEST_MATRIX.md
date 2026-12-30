@@ -23,9 +23,13 @@ Emulators run AOSP system images, not LineageOS.
 | 200% bold text, tablet size (on-device tests) | Not tested | Pass |
 | Dark theme | QuikMenu only | Pass |
 
-**Recovery packages (0.3.0), in a VM with the real recovery programs:** upgrade from 0.2.2, second install and removal in TWRP on 17.1, OrangeFox on 21 and Lineage Recovery on 24. No real phone yet. 0.3.0 wasn't tested on Android 10.
+**Recovery packages (0.3.0), in a VM with the real recovery programs:** upgrade from 0.2.2, second install and removal in TWRP on 17.1, OrangeFox on 21 and Lineage Recovery on 24. The `magisk-module` and `rom-builders-only` packages explain themselves and change nothing in TWRP. No real phone yet, and the module wasn't tested with Magisk.
 
 The on-device tests open every screen, recreate it, and check target sizes, control names and clipped text.
+
+**Android 10 (0.3.0):** all 23 on-device tests.
+
+**Signed upgrade 0.2.2 to 0.3.0:** pass on Android 16.
 
 **Android 10 (0.2.2), LineageOS 17.1's version:** all 18 on-device tests, sign-in, enrollment, remote lock, the lost mode page over a PIN lock and again after a restart, before the first unlock. Signed upgrade from 0.2.1, downgrade refused.
 
