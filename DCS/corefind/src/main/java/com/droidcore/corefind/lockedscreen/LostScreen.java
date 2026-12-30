@@ -42,7 +42,8 @@ public final class LostScreen {
         if (!known || !showing) alert(c);
     }
     public static void clear(Context c) {
-        if (active(c)) state(c).edit().clear().apply();
+        // Before Android 11, clear() does not tell the open page that something changed.
+        if (active(c)) state(c).edit().remove("id").remove("message").apply();
         c.getSystemService(NotificationManager.class).cancel(ID);
     }
     /** Call when the display turns off, so the message returns after someone unlocked the phone. */

@@ -71,7 +71,7 @@ A command goes from `queued` to `delivered`, then `completed` or `failed` as the
 | `POST /v1/corefind/unenroll` | | Device token |
 | `POST /v1/corefind/consume-unlock` | `unlock_token`, `password`, `action` | Device token |
 
-Enrollment accepts Android 11 (SDK 30) through SDK 37.
+Enrollment accepts Android 10 (SDK 29) through SDK 37.
 
 ## Chat
 

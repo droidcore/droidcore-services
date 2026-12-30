@@ -14,7 +14,7 @@ public final class UpdateActivity extends SettingsPage {
 
     @Override protected void build() {
         info(R.string.services_version, BuildConfig.VERSION_NAME);
-        if (Build.VERSION.SDK_INT < 30 || !UpdateClient.releaseSigned(this)) {
+        if (Build.VERSION.SDK_INT < 29 || !UpdateClient.releaseSigned(this)) {
             banner(getString(R.string.updates_other_channel), false);
             return;
         }

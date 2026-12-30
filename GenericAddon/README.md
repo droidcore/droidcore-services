@@ -1,28 +1,54 @@
-# DroidCore Generic 0.2.1 — release candidates
+# DroidCore recovery and ROM packages
 
-Target: LineageOS 18–24, Android SDK 30–37. DCS 0.2.1 and QuikMenu 0.3.0 have no native libraries. Release APKs share a separate app signing certificate; OTA ZIPs use a separate recovery signing certificate. No developer serial IDs. PDB was retired on 2026-12-30. New packages use the main release signing identity only. Historical PDB artifacts remain separate for removal and audit.
+For LineageOS 17.1 to 24 (Android 10 to 17). They contain DroidCore Services and QuikMenu, and no device-specific code.
 
-These are **test candidates**, not universal validated firmware. Public development preview; no actual device flash or boot test of these generic builds. Recovery must accept the project release certificate through its normal verification mechanism; never disable signature checks or AVB to force installation.
+These are **preview packages**. They were tested with the real programs of TWRP, OrangeFox and Lineage Recovery on copies of real LineageOS 17.1 and 24 system images, but not flashed on a phone. Keep a backup and a way to reinstall your ROM.
 
-## Choose a path
-1. **Direct recovery preflight** before **direct install**. For already writable ext4 systems, legacy or A/B, including recovery-mapped dynamic systems with no outstanding snapshots. Requires exact active slot, unlocked bootloader, already-disabled hashtree, unambiguous block mapping, supported Lineage version, safe room, and compatible recovery shell/tools. No resizing, block flag changes, slot changes, AVB changes, boot/vendor/data writes, or other partition writes. EROFS, locked/read-only mappings, ambiguous slots or snapshot state, missing tools and unsupported versions stop without writing. Do not mount system manually RW just to force the installer. If recovery rejects the APK/ZIP signer, stop.
-2. **Systemless** for a device that *already* runs a supported Magisk installation. Import the module ZIP inside Magisk in booted Android, not sideload. It overlays system apps without rewriting system/super. It does not install Magisk or disable verification. Existing DroidCore packages are refused to avoid mismatched signing identities. Remove module using Magisk if device UI does not work.
-3. **ROM integration** for unrooted EROFS/dynamic images or maintainers building a ROM. Extract the integration ZIP into vendor/droidcore in a compatible Lineage source checkout and include its droidcore.mk in the product makefile. Build/sign the ROM through the normal device-specific build process. Not a flashable ZIP; it needs the maintainer's source tree and tooling. Verify APKs retain their release signer during the ROM build. No ROM image is included.
+## Choose a package
 
-Native DCS Settings tile uses the system Settings discovery mechanism; exact tile position can differ across versions. DCS is hidden from the launcher; QuikMenu is a separate app. Existing PDB uses another signer, so PDB-to-generic installation is fresh-only. The release can upgrade the exact prior verified same-signer public system APK when supplied at build time as PREVIOUS_GENERIC_ZIP. Other builds are refused. No automatic migration or removal of PDB, its account data or existing APKs. Account service remains unchanged; existing Store tickets continue to work.
+| Package | For |
+| --- | --- |
+| `preflight` | Checks your phone and changes nothing. Flash it first |
+| `install` | Adds or updates DroidCore on a writable ext4 system |
+| `remove` | Removes exactly what `install` added |
+| `systemless` | A phone that already has Magisk. Install it in the Magisk app, not in recovery |
+| `rom-integration` | ROM builders. Not flashable |
 
-References: [AOSP EROFS](https://source.android.com/docs/core/architecture/kernel/erofs), [AOSP dynamic partitions](https://source.android.com/docs/core/ota/dynamic_partitions/implement), [Magisk module guide](https://topjohnwu.github.io/Magisk/guides.html).
+## Flash in recovery
 
-Build: first package release APKs with Gradle, then `./build.sh --release` using locally held release certificates and keys. Initial creation of release signing materials requires `./initialize-release-keys.sh --release`. Keep private keys offline/backed up safely; never ship keys, dev.txt, account database, or private credentials. SHA256SUMS is signed by the separate OTA release key; the public certificate is provided. Restore the exact same app/OTA signing keys for later compatible releases.
+- **TWRP and OrangeFox:** *Install*, then choose the ZIP. The system may be mounted or not.
+- **Lineage Recovery:** *Apply update* → *Apply from ADB*, then `adb sideload FILE.zip`. It warns that the signature is unknown, because the ZIP is signed by DroidCore and not by your ROM. First compare the file with `SHA256SUMS`, then continue only if they match.
 
-## Public updater assets (from 0.1.1)
+A LineageOS update replaces the system partition, so flash `install` again after one.
 
-`build.sh --release` produces a same-signer `DroidCoreServices-vVERSION.apk`, `dcs-update.json`, and `dcs-update.sig` alongside the generic ZIPs. The signed manifest binds the exact package, version code, tag, file size and SHA-256. Publish all three assets on the matching public GitHub release. The app trusts the embedded public release key and expected app-signing certificate; private keys remain outside source. A signed APK update uses Android's package installer and requires owner confirmation. It does not update the underlying base system APK or QuikMenu. The first public v0.1.0 does not contain the updater.
+## When it stops
 
-## Direct recovery removal
+It changes nothing when it stops, and says why:
 
-First use DroidCore Services → Remove DroidCore → Disconnect this phone to confirm server revocation, clear local credentials and stop Corefind, then remove any installed data APK update through Android App Info. Flash only the matching signed `generic-remove` ZIP manually in recovery. It uses the same slot, filesystem, verification, snapshot and mapping checks as installation. It will remove only the precisely matching approved APKs and their empty dedicated directories, with rollback if the second move fails; unexpected files, symlinks or foreign builds are refused. It does not erase /data, boot, recovery, vendor or other apps. For a systemless module remove it normally through Magisk; for ROM integration use the maintainers' normal procedure. Generic removal is not hardware-tested.
+| Message | Meaning |
+| --- | --- |
+| EROFS, or shared blocks | Your system can't be written. Use `systemless` or `rom-integration` |
+| System hashtree verification, or dm-verity | Your ROM checks its system partition, and a change would stop it from starting. DroidCore never turns this off |
+| A system update may still be pending | Start Android once, let the update finish, then try again |
+| Different build already exists | The installed DroidCore isn't one of the published versions |
+| Cannot confirm an unlocked bootloader | Unlock the bootloader with the maker's own method first |
 
-## First-run setup and public base repository
+The installer never writes to boot, vbmeta, vendor, recovery or data. On phones with logical partitions it makes the system mapping writable while it runs and then sets it back.
 
-On a clean install, opening DroidCore Settings offers an optional setup screen. Choose account sign-in or registration to establish the normal encrypted session, or skip. The setup page can be reopened from Settings. It does not replace or hook stock Lineage SetupWizard. The independent anonymous DroidCore Base F-Droid repository at https://bindb.online/droidcore-account/repo/base/repo contains only the release-signed DroidCore Services APK and signed repository metadata. Verify its SHA-256 certificate fingerprint: 18BB0D66124EDFD3A4A0A3482A87063808090A1C4E47BE121F8BCCECB3DCE408. Private Store access still requires a separate account and ticket.
+## Remove
+
+1. Open DroidCore Services → Remove DroidCore → Disconnect this phone.
+2. Uninstall DroidCore updates in Android's App info.
+3. Flash `remove` from the same release. In Magisk, remove the module instead.
+
+## LineageOS 17.1
+
+Corefind and the update check need DroidCore Services 0.2.2 or newer. The 17.1 setup wizard has no place for extra steps, so open DroidCore from Settings after setup.
+
+## Build
+
+Package the release APKs with Gradle, then run `./build.sh --release` with your private keys. [RELEASE.md](../RELEASE.md) has the steps. Never put keys, `dev.txt`, databases or passwords in a package.
+
+    python tests/test_installer.py
+
+The packages, `dcs-update.json` and `SHA256SUMS` are signed with the recovery key. The apps use a separate key. Keep both offline and backed up: later versions need the same ones.

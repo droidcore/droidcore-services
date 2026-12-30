@@ -119,7 +119,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
   if not isinstance(data,dict) or set(data)!={'model','product_name','product_id','manufacturer','sdk','admin','password','consent','activation_ticket'} or data['consent'] is not True:return err('An activation ticket and explicit enrollment consent are required. Update DroidCore if necessary.')
   if not isinstance(data['activation_ticket'],str) or not ACTIVATION_TOKEN.fullmatch(data['activation_ticket']):return err('Invalid activation ticket.')
   fields=[clean(data[k]) for k in ('model','product_name','product_id','manufacturer')]
-  if not all(fields) or type(data['sdk']) is not int or not 30<=data['sdk']<=37 or not boolok(data['admin']):return err('Invalid device info.')
+  if not all(fields) or type(data['sdk']) is not int or not 29<=data['sdk']<=37 or not boolok(data['admin']):return err('Invalid device info.')
   if not take('corefind-enroll:'+a['id'],5,300):return err('Try again later.',429)
   if not check_password(a,data['password']):return err('Current password is incorrect.',403)
   token='dc_device_'+secrets.token_urlsafe(32);uid=str(uuid.uuid4());now=int(time.time());db=conn()

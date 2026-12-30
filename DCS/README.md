@@ -2,7 +2,7 @@
 
 The Android app behind DroidCore Settings. It has no launcher icon. The entry in Android Settings appears only when the app is installed as a system app, and its position depends on the ROM.
 
-Runs on Android 7 (SDK 24) and later. Corefind needs Android 11 to 17 (SDK 30 to 37). See [what is tested](../TEST_MATRIX.md).
+Runs on Android 7 (SDK 24) and later. Corefind needs Android 10 to 17 (SDK 29 to 37). See [what is tested](../TEST_MATRIX.md).
 
 ## Build and test
 

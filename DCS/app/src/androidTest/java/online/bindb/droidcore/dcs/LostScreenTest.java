@@ -40,6 +40,7 @@ public class LostScreenTest {
         Thread.sleep(1500);
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> LostScreen.show(c, ID, MESSAGE));
         assertTrue("message", shown(8000));
+        assertTrue("display stayed off", phone.isScreenOn());
         assertTrue("page", phone.hasObject(By.text(c.getString(com.droidcore.corefind.lockedscreen.R.string.lost_screen_owner))));
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> LostScreen.clear(c));
         assertTrue("still shown", phone.wait(Until.gone(By.text(MESSAGE)), 5000));

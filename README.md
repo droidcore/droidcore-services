@@ -3,7 +3,7 @@
 <img src="Branding/repo-header.svg" alt="DroidCore Services" width="100%">
 
 [![Version](https://img.shields.io/badge/DroidCore-0.2.1-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](CHANGELOG.md)
-[![LineageOS target](https://img.shields.io/badge/LineageOS-18--24-167c52?style=for-the-badge&logo=lineageos&logoColor=white&labelColor=13251d)](TEST_MATRIX.md)
+[![LineageOS target](https://img.shields.io/badge/LineageOS-17.1--24-167c52?style=for-the-badge&logo=lineageos&logoColor=white&labelColor=13251d)](TEST_MATRIX.md)
 [![Status](https://img.shields.io/badge/status-private%20beta-e4a853?style=for-the-badge&labelColor=13251d)](TEST_MATRIX.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3DDC84?style=for-the-badge&labelColor=13251d)](LICENSE)
 

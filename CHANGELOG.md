@@ -1,10 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
+### Added
+- **LineageOS 17.1 (Android 10).** Corefind, lost mode and the update check now work there.
 - Account server: an encrypted mailbox for DroidCore Messages. It passes sealed messages and photos between accounts and can't read them.
 
+### Fixed
+- **The recovery packages work in TWRP, OrangeFox and Lineage Recovery.** They stopped with "Recovery missing blkid" in all three. They also stopped when recovery had already mounted the system, and on A/B phones whose recovery has no `bootctl`.
+- The installer upgrades from every published version, not only the last one.
+- On Android 10 the lost mode page now turns the display on, and closes when lost mode ends.
+
 ## 0.2.1
+
+**The recovery packages of this release were replaced on 2026-12-30** with working ones for LineageOS 17.1 to 24. The app is unchanged.
 
 ### Added
 - **Lost mode page.** The owner's message now covers the lock screen by itself, also after a restart and before the first unlock. Emergency calls and the phone's own PIN keep working.

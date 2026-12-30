@@ -12,7 +12,7 @@ PDB was retired on 2026-12-30. `LineageAddon/build.sh` without an option builds 
 
 ## Build the public packages
 
-1. Raise `versionCode` and `versionName` in `DCS/app/build.gradle`, and set the same version in `GenericAddon/build.sh`. Update `CHANGELOG.md` and `TEST_MATRIX.md`.
+1. Raise `versionCode` and `versionName` in `DCS/app/build.gradle`. Update `CHANGELOG.md` and `TEST_MATRIX.md`.
 2. Run the server, unit and on-device tests, Android lint and `GenericAddon/tests/test_installer.py`.
 3. Build:
 
@@ -21,9 +21,11 @@ PDB was retired on 2026-12-30. `LineageAddon/build.sh` without an option builds 
        cd GenericAddon
        export RELEASE_KEYS=/private/path/to/keys
        export ANDROID_HOST_OUT=/path/to/android/out/host/linux-x86
-       PREVIOUS_GENERIC_ZIP=/path/to/last-published-install.zip ./build.sh --release
+       PREVIOUS_GENERIC_ZIPS=/path/to/older-install.zip:/path/to/newer-install.zip ./build.sh --release
 
-`PREVIOUS_GENERIC_ZIP` must be the last **published** installer. The recovery package upgrades only from the exact APKs inside it.
+`PREVIOUS_GENERIC_ZIPS` lists every **published** installer, separated by colons. The recovery package upgrades only from the exact APKs inside them.
+
+To repackage apps that are already published, set `SIGNED_APKS` to a folder with `DroidCoreServices.apk` and `DroidCoreQuikMenu.apk`. They are used byte for byte.
 
 ## Verify
 

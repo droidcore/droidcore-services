@@ -30,7 +30,8 @@ with tempfile.TemporaryDirectory() as td:
   A2=auth(post('login',{'username':'corefind_alice','password':pw}))
   get('corefind/devices',expected=401)
   post('corefind/enroll',{**info(True),'consent':False},A,400)
-  d=post('corefind/enroll',{**info(True),'activation_ticket':ticket('corefind_alice')},A);did=d['device_id'];D=device(d);e=post('corefind/enroll',{**info(False),'activation_ticket':ticket('corefind_bob')},B);eid=e['device_id'];E=device(e)
+  for sdk in (28,38):post('corefind/enroll',{**info(True),'sdk':sdk,'activation_ticket':ticket('corefind_alice')},A,400)
+  d=post('corefind/enroll',{**info(True),'sdk':29,'activation_ticket':ticket('corefind_alice')},A);did=d['device_id'];D=device(d);e=post('corefind/enroll',{**info(False),'activation_ticket':ticket('corefind_bob')},B);eid=e['device_id'];E=device(e)
   assert get('corefind/devices',A)['devices'][0]['product_id']=='fixture_device';assert get('corefind/devices',B)['devices'][0]['id']==eid
   assert 'digest' not in get('corefind/devices',A)['devices'][0]
   get('profile',D,401);get('corefind/devices',D,401)

@@ -62,7 +62,7 @@ final class CorefindStore {
     static boolean lockEnabled(Context c){return admin(c)&&secure(c);}
     static boolean notifications(Context c){NotificationManager n=c.getSystemService(NotificationManager.class);if(n==null||!n.areNotificationsEnabled())return false;if(android.os.Build.VERSION.SDK_INT>=26){android.app.NotificationChannel ch=n.getNotificationChannel("corefind_device");if(ch!=null&&ch.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;}return true;}
     /** Matches what the account service accepts. */
-    static boolean supported(){return android.os.Build.VERSION.SDK_INT>=30&&android.os.Build.VERSION.SDK_INT<=37;}
+    static boolean supported(){return android.os.Build.VERSION.SDK_INT>=29&&android.os.Build.VERSION.SDK_INT<=37;}
     static String phoneName(){
         String maker=android.os.Build.MANUFACTURER,model=android.os.Build.MODEL;
         if(model.toLowerCase(java.util.Locale.ROOT).startsWith(maker.toLowerCase(java.util.Locale.ROOT)))return model;

@@ -169,7 +169,7 @@
     <!-- Corefind -->
     <string name="corefind_title">Corefind</string>
     <string name="corefind_intro">Ring or lock this phone from the DroidCore Account website if you lose it. The phone must be on and connected.</string>
-    <string name="corefind_unsupported">Corefind needs Android 11 to 17.</string>
+    <string name="corefind_unsupported">Corefind needs Android 10 to 17.</string>
     <string name="corefind_enrollment">Device enrollment</string>
     <string name="corefind_turn_on">Turn on Corefind</string>
     <string name="corefind_turn_on_summary">See what it does before you decide</string>

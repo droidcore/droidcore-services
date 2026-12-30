@@ -1,6 +1,6 @@
 # Test matrix
 
-Version 0.2.1, last updated 2026-12-30. "Not tested" means exactly that.
+Version 0.2.2, last updated 2026-12-30. "Not tested" means exactly that.
 
 ## Android
 
@@ -8,7 +8,7 @@ Emulators run AOSP system images, not LineageOS.
 
 | Check | Android 11 | Android 16 |
 | --- | --- | --- |
-| On-device tests (11) | Pass | Pass |
+| On-device tests (18 in 0.2.2) | Pass | Pass |
 | Sign in, enroll, ring | Pass | Pass |
 | Disconnect and remove | Pass | Pass, with a PIN |
 | Entry in Android Settings | Not tested | Pass |
@@ -22,13 +22,15 @@ Emulators run AOSP system images, not LineageOS.
 
 The on-device tests open every screen, recreate it, and check target sizes, control names and clipped text.
 
+**Android 10 (0.2.2), LineageOS 17.1's version:** all 18 on-device tests, sign-in, enrollment, remote lock, the lost mode page over a PIN lock and again after a restart, before the first unlock. Signed upgrade from 0.2.1, downgrade refused.
+
 **Lost mode page (0.2.1), Android 11 and 16, against a local server:** appears by itself over a PIN lock. On Android 11 it also returned after unlock and relock, opened the emergency dialer, asked for the PIN and ended from the phone. On Android 16 it showed after a restart, before the first unlock.
 
 **Setup Wizard step (0.2.1), Android 11 and 16:** offered only during setup, can be skipped, returns the results the wizard expects. The source of the LineageOS wizard was read (20, 22.2, 23), but the real wizard was not run.
 
 **Signed upgrade 0.2.0 to 0.2.1:** pass on Android 11 and 16, downgrade refused.
 
-**Not tested:** Android 7–10, 12–15 and 17; any physical phone; any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; downloading and installing a published update (finding and verifying 0.2.1 from 0.2.0 works on Android 11).
+**Not tested:** Android 7–9, 12–15 and 17; any physical phone; DroidCore running inside any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; downloading and installing a published update (finding and verifying 0.2.1 from 0.2.0 works on Android 11).
 
 ## Server and website
 
@@ -44,7 +46,23 @@ Firefox and Safari were not tested.
 
 ## Packages
 
-40 simulated recovery cases pass, including refusal of unknown layouts, foreign files and failed writes. The 0.2.1 packages have not been flashed to any device.
+**Real recovery programs.** The signed or identical packages ran in a virtual machine, started the way recovery starts them, with each recovery's own shell and tools and with real mounts. The system partitions were copies of the official LineageOS 17.1 image and an unofficial 24.0 image for the Redmi 7.
+
+| Recovery | LineageOS 17.1 | LineageOS 24 |
+| --- | --- | --- |
+| TWRP 3.7.1 | Pass | Pass |
+| OrangeFox R11.1_3 beta | Pass | Pass |
+| Lineage Recovery 24 | Pass | Pass |
+| TWRP 3.4.0 | Pass | Not tested |
+| TWRP 3.7.0, 32-bit, phone without vbmeta | Pass | Not tested |
+| Lineage Recovery 22.2, logical partitions | Not tested | Pass |
+| Lineage Recovery 24 of an A/B phone without `bootctl` | Not tested | Pass |
+
+Checked: preflight, install, install again, upgrade from 0.1.1 and 0.2.1, remove, wrong removal package, system already mounted read-only or writable, state of mounts afterwards, file labels and a filesystem check. A pending system update, enabled verification (new and old kind) and a locked bootloader were refused without changes. Logical partitions were simulated with a read-only disk.
+
+**Simulated:** 57 cases pass, including unknown layouts, foreign files and failed writes with rollback.
+
+**Not tested:** flashing on a phone, the recoveries' own screens and signature prompt, starting LineageOS after an install, and the Magisk module and ROM package.
 
 ## Measurements
 
