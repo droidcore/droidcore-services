@@ -5,6 +5,8 @@ migrated database, so a code rollback never needs a database restore.
 """
 import sqlite3
 
+from chat import SCHEMA as CHAT
+
 STEPS = (
     # 1: session details, security activity and retired usernames.
     '''
@@ -23,6 +25,8 @@ STEPS = (
     CREATE INDEX IF NOT EXISTS security_events_account ON security_events(account_id, id);
     CREATE TABLE IF NOT EXISTS retired_usernames (digest TEXT PRIMARY KEY);
     ''',
+    # 2: encrypted chat.
+    CHAT,
 )
 
 

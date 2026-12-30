@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import request, jsonify, Response
 from werkzeug.security import check_password_hash, generate_password_hash
 from PIL import Image, UnidentifiedImageError
+from chat import remove_all_devices
 from privacy import record, username_retired
 
 MAX_AVATAR=11000
@@ -132,6 +133,7 @@ def init_web(app,db_file,conn,authenticate,take,name_ok,user_re,public):
             db.execute('DELETE FROM sessions WHERE account_id=? AND digest<>?',(row['id'],digest))
             db.execute('DELETE FROM corefind_unlocks WHERE device_id IN (SELECT id FROM corefind_devices WHERE account_id=?)',(row['id'],))
             db.execute('DELETE FROM corefind_activations WHERE account_id=?',(row['id'],))
+            remove_all_devices(db,row['id'])
             record(db,row['id'],'password_changed')
             db.commit()
         except Exception:db.rollback();raise

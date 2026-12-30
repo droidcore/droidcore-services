@@ -159,6 +159,8 @@ def create_app(db_path=None):
     from corefind import init_corefind
     init_corefind(app,db_file,conn,authenticate,take)
     init_privacy(app,conn,authenticate,take,public)
+    from chat import init_chat
+    init_chat(app,db_file,conn,authenticate,take)
     @app.errorhandler(HTTPException)
     def http_error(exc):
         messages={404:'Not found.',405:'Method not allowed.',413:'Request too large.'}

@@ -155,6 +155,9 @@ def init_privacy(app, conn, authenticate, take, public):
             store_terms=rows('SELECT version,accepted FROM store_terms WHERE account_id=?'),
             store_tickets=rows('SELECT issued,expires,terms_version FROM store_keys WHERE account_id=? ORDER BY issued DESC LIMIT 20'),
             corefind_devices=rows('SELECT id,model,product_name,product_id,manufacturer,sdk,admin,created,last_seen FROM corefind_devices WHERE account_id=?'),
+            chat_phones=rows('SELECT device,label,created,last_seen FROM chat_devices WHERE account_id=?'),
+            chat_blocked=rows('SELECT peer FROM chat_blocks WHERE account_id=?'),
+            chat_files=rows('SELECT size,created FROM chat_files WHERE account_id=?'),
             corefind_commands=rows('''SELECT c.device_id,c.action,c.state,c.created FROM corefind_commands c
                 JOIN corefind_devices d ON d.id=c.device_id WHERE d.account_id=? ORDER BY c.created DESC LIMIT 50'''))
 
