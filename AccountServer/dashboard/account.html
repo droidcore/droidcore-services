@@ -1,74 +1,212 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>DroidCore Account</title><style>
-:root{color-scheme:light dark;--bg:#fff;--text:#19251d;--muted:#66736a;--line:#dce4dd;--accent:#176c3e;--accentText:#fff;--soft:#e6f4ea;--danger:#a42d37;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#121713;--text:#eef5ef;--muted:#a9b5ac;--line:#354039;--accent:#86dfa4;--accentText:#102d1b;--soft:#203b29;--danger:#ffadb4}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit}select{max-width:100%;width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text);margin-bottom:8px}button{cursor:pointer;border:0;border-radius:6px;padding:10px 16px;font-weight:650}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text);min-width:0}input[type=checkbox]{width:auto;accent-color:var(--accent);height:18px;min-width:18px}label{display:block;font-size:.86rem;font-weight:650;margin-bottom:6px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.92rem}.primary{background:var(--accent);color:var(--accentText);justify-self:start}.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}.link{background:transparent;color:var(--accent);padding:8px 0}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:16px}.field{min-width:0}.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(24px,calc((100vw - 1000px)/2));border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font-size:1.04rem;font-weight:700;white-space:nowrap}.brand svg{height:36px;width:36px;flex:none}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;font-weight:750;color:var(--muted);margin-bottom:6px}main{max-width:1000px;min-height:70vh;margin:0 auto;padding:36px 24px 56px}h1{font-size:clamp(2rem,4vw,2.7rem);line-height:1.15;letter-spacing:-.04em;margin:0 0 8px}h2{font-size:1.45rem;letter-spacing:-.02em;margin:0 0 8px}h3{font-size:1rem;margin:0 0 6px}.hero{padding:8px 0 28px}.signin-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;max-width:900px;margin:36px auto 0}.sign-intro{padding:20px 0}.chip{font-weight:650;color:var(--accent);font-size:.85rem}.chip.neutral{color:var(--muted)}.avatar{display:grid;place-items:center;flex:none;width:72px;height:72px;background:var(--soft);color:var(--accent);border-radius:50%;overflow:hidden;font-size:1.5rem;font-weight:750}.avatar img{width:100%;height:100%;object-fit:cover}.avatar.large{width:84px;height:84px}.rule{margin:24px 0;border:0;border-top:1px solid var(--line)}.nav{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:0 0 30px;overflow-x:auto}.nav button{white-space:nowrap;background:transparent;color:var(--muted);border-radius:0;border-bottom:3px solid transparent;padding:12px 0 10px}.nav button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}.panel{max-width:760px;outline:none}.panel form{max-width:440px;margin-top:18px}.section-row{padding:18px 0;border-bottom:1px solid var(--line)}.section-row:first-child{padding-top:0}.boxlabel{font-size:.76rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}.code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all;word-break:break-all}.terms{font-size:.87rem;color:var(--muted);max-height:160px;overflow:auto;white-space:pre-wrap;margin:12px 0}.check{display:flex;gap:10px;align-items:flex-start;font-weight:550;font-size:.87rem;margin:12px 0}.keyrow{border-bottom:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.keyrow button{padding:8px 11px;font-size:.83rem}.keys{display:grid;gap:4px}.status{border-left:3px solid var(--accent);padding:8px 12px;white-space:pre-wrap;font-size:.9rem;overflow-wrap:anywhere;margin-bottom:18px}.status.err{border-color:var(--danger);color:var(--danger)}.status.ok{color:var(--accent)}footer{max-width:1000px;margin:auto;padding:20px 24px;color:var(--muted);font-size:.78rem;border-top:1px solid var(--line)}[hidden]{display:none!important}.compact{padding:8px 12px}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.text-ellipsis{overflow-wrap:anywhere}#repo-key{margin:10px 0}.full{width:100%}.store-layout{display:grid;gap:22px}.min-note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-@media(max-width:720px){.banner{padding:12px 16px}.brand{font-size:.92rem}.brand svg{height:30px;width:30px}main{padding:24px 16px 40px}.signin-grid{grid-template-columns:1fr;gap:20px;margin-top:0}.sign-intro{padding:0}.hero{padding:6px 0 18px}.row{gap:9px}.avatar.large{width:64px;height:64px}.nav{gap:20px;margin-bottom:22px}.nav button{font-size:.9rem}.keyrow{align-items:flex-start}h1{font-size:2rem}}
-.device-row{padding:18px 0;border-bottom:1px solid var(--line)}.device-details{font-size:.87rem;color:var(--muted);margin:7px 0 12px;overflow-wrap:anywhere}.device-actions{display:flex;flex-wrap:wrap;gap:8px}dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:24px;width:min(440px,calc(100vw - 32px))}dialog::backdrop{background:#0007}#activation-qr,#unlock-qr{display:block;width:min(240px,100%);height:auto;image-rendering:pixelated;background:#fff;margin:12px auto;border-radius:4px}</style></head><body><header class="banner"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 128 128">
-<title>DroidCore robot with a settings cog</title>
-<desc>Modified from Google's Android robot artwork, used under CC BY 3.0. DroidCore is independent of Google. See https://developer.android.com/distribute/marketing-tools/brand-guidelines for required attribution and branding guidance.</desc>
-<g fill="#3DDC84" stroke-linecap="round">
-  <path stroke="#3DDC84" stroke-width="4.2" d="M43 25 35 12 M85 25 93 12"/>
-  <path d="M32 46 A32 30 0 0 1 96 46 Z"/>
-  <rect x="32" y="50" width="64" height="51" rx="8"/>
-  <rect x="15" y="50" width="13" height="39" rx="6.5"/><rect x="100" y="50" width="13" height="39" rx="6.5"/>
-  <rect x="42" y="93" width="13" height="25" rx="6.5"/><rect x="73" y="93" width="13" height="25" rx="6.5"/>
-</g>
-<circle cx="48.5" cy="34" r="3" fill="#FFFFFF"/><circle cx="79.5" cy="34" r="3" fill="#FFFFFF"/>
-<path fill="#176C48" fill-rule="evenodd" d="M59.03 64.99 L61.16 64.31 L60.29 60.41 L67.71 60.41 L66.84 64.31 L68.97 64.99 L68.97 64.99 L70.97 66.02 L73.11 62.65 L78.35 67.89 L74.98 70.03 L76.01 72.03 L76.01 72.03 L76.69 74.16 L80.59 73.29 L80.59 80.71 L76.69 79.84 L76.01 81.97 L76.01 81.97 L74.98 83.97 L78.35 86.11 L73.11 91.35 L70.97 87.98 L68.97 89.01 L68.97 89.01 L66.84 89.69 L67.71 93.59 L60.29 93.59 L61.16 89.69 L59.03 89.01 L59.03 89.01 L57.03 87.98 L54.89 91.35 L49.65 86.11 L53.02 83.97 L51.99 81.97 L51.99 81.97 L51.31 79.84 L47.41 80.71 L47.41 73.29 L51.31 74.16 L51.99 72.03 L51.99 72.03 L53.02 70.03 L49.65 67.89 L54.89 62.65 L57.03 66.02 L59.03 64.99 Z M64 70 A7 7 0 1 0 64 84 A7 7 0 1 0 64 70 Z"/>
-</svg>
-<span>DroidCore Account</span></div><button id="logout" class="secondary compact" hidden>Sign out</button><span id="preview" class="chip neutral">Private preview</span></header>
-<main><div id="notice" class="status" role="status" aria-live="polite" hidden></div>
-<p id="session-loading" class="muted" role="status">Checking your browser session…</p><section id="signin" class="signin-grid" hidden><div class="sign-intro"><div class="eyebrow">DroidCore ecosystem</div><h1>Your account.<br>Your control.</h1><p class="muted">One place to manage your DroidCore identity, profile and private app catalog. No Google account required.</p><div class="row"><span class="chip">Independent account</span><span class="chip neutral">Secure repository</span></div></div><div><h2 id="signin-title">Sign in</h2><p class="muted" id="signin-sub">Use your DroidCore Account, not your BinDB account.</p><form id="login-form" class="stack"><div class="field"><label for="login-user">Username</label><input id="login-user" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]{2,31}" placeholder="your_username"></div><div id="reg-name-wrap" class="field" hidden><label for="reg-name">Display name</label><input id="reg-name" maxlength="32" placeholder="Your display name"></div><div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><button id="login-button" type="submit" class="primary full">Sign in</button></form><hr class="rule"><button id="toggle-register" class="link" type="button">Create a DroidCore Account</button><p class="min-note">Your browser stays signed in for up to 7 days using a secure, HttpOnly cookie. Sign out to revoke this browser session.</p></div></section>
-<section id="dashboard" hidden><div class="hero row spread"><div class="row"><div class="avatar large" id="hero-avatar" aria-label="Profile photo"><span id="hero-initial">D</span><img id="hero-image" alt="Profile photo" hidden></div><div class="grow"><div class="eyebrow">Account overview</div><h1 id="welcome">Your account</h1><p class="muted text-ellipsis" id="handle"></p></div></div><div class="chip" id="store-chip">Store status</div></div><nav class="nav" role="tablist" aria-label="Account sections"><button id="tab-profile" type="button" role="tab" aria-controls="profile-panel" aria-selected="true">Personal info</button><button id="tab-username" type="button" role="tab" aria-controls="username-panel" aria-selected="false" tabindex="-1">Username</button><button id="tab-security" type="button" role="tab" aria-controls="security-panel" aria-selected="false" tabindex="-1">Security</button><button id="tab-corefind" type="button" role="tab" aria-controls="corefind-panel" aria-selected="false" tabindex="-1">Corefind</button><button id="tab-store" type="button" role="tab" aria-controls="store-panel" aria-selected="false" tabindex="-1">DroidCore Store</button></nav><div><section id="profile-panel" class="panel" role="tabpanel" aria-labelledby="tab-profile" tabindex="0"><h2>Personal info</h2><p class="muted">Customize how your DroidCore account looks.</p><div class="row"><div class="avatar"><img alt="Profile photo" id="profile-image" hidden><span id="profile-initial">D</span></div><div class="grow"><label for="photo-file">Profile photo</label><input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden"><button id="choose-photo" type="button" class="secondary compact">Choose photo</button> <button id="remove-photo" type="button" class="link compact">Remove</button><p class="min-note">JPG, PNG or WebP. Cropped and resized privately to 128×128.</p></div></div><hr class="rule"><form id="display-form" class="stack"><div><label for="display-name">Display name</label><input id="display-name" maxlength="32" required></div><button class="primary" type="submit">Save display name</button></form></section>
-<section id="username-panel" class="panel" role="tabpanel" aria-labelledby="tab-username" tabindex="0" hidden><h2>Username</h2><p class="muted">Your sign-in handle. Changing it does not change your account or Store permissions.</p><div class="section-row"><div class="boxlabel">Current username</div><strong id="current-username" class="text-ellipsis"></strong></div><hr class="rule"><form id="rename-form" class="stack"><div><label for="new-username">New username</label><input id="new-username" autocomplete="off" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]{2,31}" placeholder="new_username"></div><div><label for="rename-password">Confirm current password</label><input id="rename-password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><button class="primary" type="submit">Change username</button></form><p class="min-note">Your previous handles stay reserved to your account to prevent impersonation.</p></section>
-<section id="security-panel" class="panel" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden><h2>Password & security</h2><p class="muted">Change your DroidCore Account password. Other signed-in sessions and their Store tickets will be revoked. Enrolled Corefind devices remain connected so you can still find a lost device.</p><form id="password-form" class="stack"><div><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><div><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div><div><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div><button class="primary" type="submit">Change password</button></form></section>
-<section id="corefind-panel" class="panel" role="tabpanel" aria-labelledby="tab-corefind" tabindex="0" hidden><div class="row spread"><h2>Corefind</h2><button id="refresh-devices" type="button" class="secondary compact">Refresh</button></div><p class="muted">Find your enrolled Android devices by ringing or locking them. To enroll a new device, sign in to DroidCore on that device and generate an activation ticket here. Lock requires Device Administrator. Devices must be online to receive commands, which expire after ten minutes.</p><div class="section-row"><h3>Enroll a device</h3><p class="muted">Generate a one-time activation ticket for your own signed-in device. The ticket expires in 10 minutes and generating another invalidates the previous one.</p><form id="activation-form" class="stack"><div><label for="activation-password">Current account password</label><input id="activation-password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><button class="primary compact" type="submit">Generate activation ticket</button></form><div id="activation-result" hidden><canvas id="activation-qr" width="1" height="1" role="img" aria-label="Corefind activation ticket QR code"></canvas><div id="activation-code" class="code"></div><p class="min-note">On the phone, open DroidCore Settings → Corefind → Enable Corefind, tap Scan QR code, scan this code, enter your account password and confirm enrollment. Keep this QR private.</p><div class="row"><button id="copy-activation" class="primary compact" type="button">Copy activation ticket</button><button id="clear-activation" class="link compact" type="button">Hide ticket</button></div></div></div><div id="devices-list" aria-live="polite"></div><div id="unlock-result" class="section-row" hidden><h3>One-time DCS unlock token</h3><canvas id="unlock-qr" width="1" height="1" role="img" aria-label="One-time DCS unlock token QR code"></canvas><div id="unlock-code" class="code"></div><p class="min-note">Expires in 10 minutes. On the enrolled phone, open DroidCore Settings → Corefind → Unlock DCS, scan this QR or enter the token and your account password, then choose the removal action. Keep this QR private. This does not unlock the screen or replace Android recovery.</p><button id="copy-unlock" class="primary compact" type="button">Copy unlock token</button><button id="clear-unlock" class="link compact" type="button">Hide token</button></div></section>
-<section id="store-panel" class="panel" role="tabpanel" aria-labelledby="tab-store" tabindex="0" hidden><div class="row spread"><div><h2>DroidCore Store</h2><p class="muted">Manage access to your assigned F-Droid catalog.</p></div><button id="refresh-store" class="secondary compact" type="button">Refresh</button></div><div class="store-layout"><div class="stack"><div class="section-row"><div class="boxlabel">Repository</div><div class="code" id="repo-url">https://bindb.online/droidcore-account/repo/</div><p class="min-note" id="store-state">Loading status…</p></div><div id="activate-panel" class="section-row" hidden><h3>Add Store to F-Droid</h3><div><div class="terms" id="terms-text"></div><label class="check"><input type="checkbox" id="accept-terms"><span>I accept the current Store terms.</span></label></div><button class="primary full" id="activate-store" type="button" disabled>Generate Store ticket</button><p class="min-note">Only one active Store ticket is permitted per account. An assigned catalog is required.</p></div><div id="new-key-panel" class="section-row" hidden><div class="boxlabel">New ticket · shown once</div><div id="repo-key" class="code"></div><div class="row"><button id="copy-key" class="secondary compact" type="button">Copy ticket</button><button id="copy-url" class="primary compact" type="button">Copy F-Droid repo URL</button></div><p class="min-note">Paste the full URL directly into F-Droid → Settings → Repositories → Add repository. Do not visit the credential URL in a browser. Signing out of this page revokes a ticket created in this session.</p></div></div><div><div class="row spread"><h3>Active Store tickets</h3><button id="revoke-all" type="button" class="danger compact" disabled>Revoke all</button></div><p class="muted">Tickets created on your phone or in this browser appear here automatically. Revocation stops future repository downloads, not already installed apps.</p><div class="keys" id="keys-list"></div></div></div></section></div></section></main><dialog id="device-dialog"><form id="device-action-form" class="stack"><h2 id="device-action-title">Confirm action</h2><p id="device-action-desc" class="muted"></p><div><label for="device-action-password">Your current password</label><input id="device-action-password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></div><div id="lost-mode-wrap" hidden><label for="lost-contact">Contact message (optional)</label><input id="lost-contact" type="text" maxlength="160" placeholder="If found, please contact…"><p class="min-note">This message may be visible on the locked phone. Avoid sensitive information. Android’s screen lock stays protected by the phone credential; your account or a one-time DCS unlock token can release the DroidCore notice.</p></div><label class="check" id="unlock-risk-wrap" hidden><input type="checkbox" id="unlock-risk"><span>I accept that removing DroidCore protection may disable lost-device recovery.</span></label><div class="row"><button id="device-action-confirm" class="primary" type="submit">Confirm</button><button id="device-action-cancel" class="secondary" type="button">Cancel</button></div></form></dialog><footer>DroidCore Project · Private preview. Account records are served from the independent DroidCore Account database over HTTPS. Android robot artwork adapted from Google (CC BY 3.0).</footer>
-<script>
-'use strict';
-const $=id=>document.getElementById(id); const API='/droidcore-account/v1/'; const EXPECTED_REPO='https://bindb.online/droidcore-account/repo'; let sessionMarker=null, profile=null, terms=null, status=null, newKey=null, register=false, busy=0, storeRead=0, refreshing=false; const signIn=$('signin'), dash=$('dashboard');
-const tabNames=['profile','username','security','corefind','store'];
-function selectTab(name,focus=false,updateUrl=true){if(!tabNames.includes(name))name='profile';for(const n of tabNames){const selected=n===name;const b=$('tab-'+n);b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$ (n+'-panel').hidden=!selected;if(selected&&focus)b.focus();}if(updateUrl)history.replaceState(null,'','#'+name);if(name==='store'&&sessionMarker)syncStore();if(name==='corefind'&&sessionMarker)syncDevices();else {clearUnlock();clearActivation();}}
-for(const n of tabNames){const b=$('tab-'+n);b.addEventListener('click',()=>selectTab(n));b.addEventListener('keydown',e=>{let i=tabNames.indexOf(n);if(e.key==='ArrowRight')i=(i+1)%tabNames.length;else if(e.key==='ArrowLeft')i=(i+tabNames.length-1)%tabNames.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=tabNames.length-1;else return;e.preventDefault();selectTab(tabNames[i],true);});}
-window.addEventListener('hashchange',()=>{if(sessionMarker)selectTab(location.hash.slice(1),false,false);});
-async function showDashboard(data){sessionMarker=Symbol('active browser session');setProfile(data);$('session-loading').hidden=true;signIn.hidden=true;dash.hidden=false;$('logout').hidden=false;$('preview').hidden=true;selectTab(location.hash.slice(1));await loadStore();}
-async function restoreSession(){try{const data=await api('profile');await showDashboard(data);}catch(e){reset();if(!/Session expired or invalid/.test(e.message))notice(e.message,'err');}}
-function notice(text,kind=''){const el=$('notice');el.textContent=text;el.className='status'+(kind?' '+kind:'');el.hidden=!text;}
-function block(on){busy+=on?1:-1; if(busy<0)busy=0; for(const b of document.querySelectorAll('button'))b.disabled=busy>0||b.dataset.unavailable==='1'; if(!busy){$('activate-store').disabled=!status?.available||status?.active||!terms||!$('accept-terms').checked;$('revoke-all').disabled=!$('keys-list').querySelector('.keyrow');}}
-async function api(path,method='GET',body){const requestMarker=sessionMarker;const headers={'Accept':'application/json','X-DroidCore-Browser':'1'};const opts={method,headers,cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',redirect:'error'};if(body!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}const r=await fetch(API+path,opts);let data;try{data=await r.json();}catch{throw Error('The account service returned an unexpected response.');}if(!r.ok){if(r.status===401&&requestMarker&&sessionMarker===requestMarker){reset();throw Error('Your session expired. Sign in again.');}throw Error(data.error||'Request failed.');}return data;}
-function reset(){storeRead++;sessionMarker=profile=terms=status=newKey=null;$('session-loading').hidden=true;signIn.hidden=false;dash.hidden=true;$('logout').hidden=true;$('preview').hidden=false;$('login-password').value='';$('rename-password').value='';$('photo-file').value='';$('keys-list').replaceChildren();$('accept-terms').checked=false;clearKey();deviceRead++;clearUnlock();clearActivation();$('activation-password').value='';$('devices-list').replaceChildren();$('current-password').value=$('new-password').value=$('confirm-password').value=$('device-action-password').value='';if($('device-dialog').open)$('device-dialog').close();}
-function clearKey(){newKey=null;$('repo-key').textContent='';$('new-key-panel').hidden=true;}
-function setProfile(data){profile=data;const a=data.account;const label=a.display_name||a.username;const initial=Array.from(label)[0]?.toUpperCase()||'D';$('welcome').textContent=label;$('handle').textContent='@'+a.username;$('current-username').textContent='@'+a.username;$('new-username').value=a.username;$('display-name').value=label;for(const [img,span] of [['hero-image','hero-initial'],['profile-image','profile-initial']]){const photo=$(img),letter=$(span);letter.textContent=initial;if(data.avatar_jpeg&&/^[A-Za-z0-9+/]+={0,2}$/.test(data.avatar_jpeg)){photo.src='data:image/jpeg;base64,'+data.avatar_jpeg;photo.hidden=false;letter.hidden=true;}else{photo.removeAttribute('src');photo.hidden=true;letter.hidden=false;}}}
-async function action(work){if(busy)return;block(true);notice('');try{await work();}catch(e){notice(e.message||'Something went wrong.','err');}finally{block(false);}}
-$('toggle-register').addEventListener('click',()=>{register=!register;$('signin-title').textContent=register?'Create account':'Sign in';$('signin-sub').textContent=register?'Create an independent DroidCore Account. Store access may require an assigned catalog.':'Use your DroidCore Account, not your BinDB account.';$('reg-name-wrap').hidden=!register;$('login-button').textContent=register?'Create account':'Sign in';$('toggle-register').textContent=register?'Already have an account? Sign in':'Create a DroidCore Account';$('login-password').autocomplete=register?'new-password':'current-password';});
-$('login-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{let body={username:$('login-user').value.trim(),password:$('login-password').value};if(register)body.display_name=$('reg-name').value.trim()||body.username;let result;try{result=await api(register?'register':'login','POST',body);}finally{$('login-password').value='';body.password='';}await showDashboard(await api('profile'));notice('Signed in securely.','ok');});});
-$('logout').addEventListener('click',()=>{if(status?.active_current_session&&!confirm('Signing out revokes the Store ticket created in this browser session. Continue?'))return;action(async()=>{await api('logout','POST',{});reset();notice('Signed out.','ok');});});
-$('display-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{setProfile(await api('profile','POST',{display_name:$('display-name').value}));notice('Display name saved.','ok');});});
-$('rename-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{const p=$('rename-password');let body={username:$('new-username').value.trim(),password:p.value};try{setProfile(await api('account/username','POST',body));notice('Username changed. Use the new handle next time you sign in.','ok');}finally{p.value='';body.password='';}});});
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfdf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101411" media="(prefers-color-scheme: dark)">
+<title>DroidCore Account</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Cg fill=%22%233DDC84%22%3E%3Cpath stroke=%22%233DDC84%22 stroke-width=%225%22 stroke-linecap=%22round%22 d=%22M43 25 35 12M85 25 93 12M32 46A32 30 0 0 1 96 46Z%22/%3E%3Crect x=%2232%22 y=%2250%22 width=%2264%22 height=%2251%22 rx=%228%22/%3E%3Crect x=%2215%22 y=%2250%22 width=%2213%22 height=%2239%22 rx=%226%22/%3E%3Crect x=%22100%22 y=%2250%22 width=%2213%22 height=%2239%22 rx=%226%22/%3E%3Crect x=%2242%22 y=%2293%22 width=%2213%22 height=%2225%22 rx=%226%22/%3E%3Crect x=%2273%22 y=%2293%22 width=%2213%22 height=%2225%22 rx=%226%22/%3E%3C/g%3E%3Ccircle cx=%2264%22 cy=%2277%22 r=%2210%22 fill=%22none%22 stroke=%22%23176C48%22 stroke-width=%227%22/%3E%3C/svg%3E">
+<style>/*account.css*/</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<header class="bar">
+<a class="brand" href="#overview" translate="no"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 128 128"><title>DroidCore robot with a settings cog</title><desc>Modified from Google's Android robot artwork, used under CC BY 3.0. DroidCore is independent of Google. See https://developer.android.com/distribute/marketing-tools/brand-guidelines for required attribution and branding guidance.</desc><g fill="#3DDC84" stroke-linecap="round"><path stroke="#3DDC84" stroke-width="4.2" d="M43 25 35 12 M85 25 93 12"/><path d="M32 46 A32 30 0 0 1 96 46 Z"/><rect x="32" y="50" width="64" height="51" rx="8"/><rect x="15" y="50" width="13" height="39" rx="6.5"/><rect x="100" y="50" width="13" height="39" rx="6.5"/><rect x="42" y="93" width="13" height="25" rx="6.5"/><rect x="73" y="93" width="13" height="25" rx="6.5"/></g><circle cx="48.5" cy="34" r="3" fill="#FFFFFF"/><circle cx="79.5" cy="34" r="3" fill="#FFFFFF"/><path fill="#176C48" fill-rule="evenodd" d="M59.03 64.99 L61.16 64.31 L60.29 60.41 L67.71 60.41 L66.84 64.31 L68.97 64.99 L68.97 64.99 L70.97 66.02 L73.11 62.65 L78.35 67.89 L74.98 70.03 L76.01 72.03 L76.01 72.03 L76.69 74.16 L80.59 73.29 L80.59 80.71 L76.69 79.84 L76.01 81.97 L76.01 81.97 L74.98 83.97 L78.35 86.11 L73.11 91.35 L70.97 87.98 L68.97 89.01 L68.97 89.01 L66.84 89.69 L67.71 93.59 L60.29 93.59 L61.16 89.69 L59.03 89.01 L59.03 89.01 L57.03 87.98 L54.89 91.35 L49.65 86.11 L53.02 83.97 L51.99 81.97 L51.99 81.97 L51.31 79.84 L47.41 80.71 L47.41 73.29 L51.31 74.16 L51.99 72.03 L51.99 72.03 L53.02 70.03 L49.65 67.89 L54.89 62.65 L57.03 66.02 L59.03 64.99 Z M64 70 A7 7 0 1 0 64 84 A7 7 0 1 0 64 70 Z"/></svg><span>DroidCore Account</span></a>
+<button id="logout" class="text" type="button" hidden>Sign out</button>
+</header>
 
-$('password-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{const old=$('current-password'),nw=$('new-password'),confirmField=$('confirm-password');if(nw.value!==confirmField.value)throw Error('New passwords do not match.');const data={current_password:old.value,new_password:nw.value};try{await api('account/password','POST',data);clearActivation();clearUnlock();notice('Password changed. Your other sessions were signed out.','ok');await loadStore();}finally{old.value=nw.value=confirmField.value='';data.current_password=data.new_password='';}});});
-let deviceRead=0,devicesRefreshing=false,pendingDeviceAction=null,unlockSecret=null,unlockTimer=null;
-let activationSecret=null,activationTimer=null;
-function drawTicketQr(id,rows){if(!Array.isArray(rows)||rows.length<29||rows.length>81||!rows.every(r=>typeof r==='string'&&r.length===rows.length&&/^[01]+$/.test(r)))throw Error('Unexpected QR code response.');const canvas=$(id);canvas.width=canvas.height=rows.length*6;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';rows.forEach((row,y)=>Array.from(row).forEach((v,x)=>{if(v==='1')ctx.fillRect(x*6,y*6,6,6);}));}
-function clearActivation(){activationSecret=null;clearTimeout(activationTimer);$('activation-code').textContent='';$('activation-qr').width=1;$('activation-qr').height=1;$('activation-result').hidden=true;}
-$('activation-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{clearActivation();const data={password:$('activation-password').value};$('activation-password').value='';const marker=sessionMarker;try{const result=await api('corefind/activation','POST',data);if(marker!==sessionMarker||$('corefind-panel').hidden)return;if(!/^dc_activate_[A-Za-z0-9_-]{43}$/.test(result.activation_ticket)||!Number.isInteger(result.expires))throw Error('Unexpected activation ticket response.');drawTicketQr('activation-qr',result.qr_rows);activationSecret=result.activation_ticket;$('activation-code').textContent=activationSecret;$('activation-result').hidden=false;activationTimer=setTimeout(clearActivation,Math.max(0,Math.min(600000,result.expires*1000-Date.now())));notice('Activation ticket generated. Copy it now.','ok');}finally{data.password='';}});});
-$('copy-activation').addEventListener('click',()=>action(async()=>{if(activationSecret){await navigator.clipboard.writeText(activationSecret);notice('Activation ticket copied. Keep it private.','ok');}}));
-$('clear-activation').addEventListener('click',clearActivation);
-function clearUnlock(){unlockSecret=null;clearTimeout(unlockTimer);$('unlock-code').textContent='';$('unlock-qr').width=1;$('unlock-qr').height=1;$('unlock-result').hidden=true;}
-$('copy-unlock').addEventListener('click',()=>action(async()=>{if(unlockSecret){await navigator.clipboard.writeText(unlockSecret);notice('Unlock token copied. Keep it private.','ok');}}));$('clear-unlock').addEventListener('click',clearUnlock);
-function devicePrompt(d,kind){pendingDeviceAction={id:d.id,kind,lostSupported:d.lost_mode_supported===true};$('lost-mode-wrap').hidden=kind!=='lock'||!d.lost_mode_supported;$('lost-contact').value='';$('device-action-title').textContent=kind==='ring'?'Ring this device?':kind==='lock'?'Lock this device?':kind==='end_lost'?'End Lost Mode?':kind==='unlock'?'Unlock DCS protection?':'Remove this device?';$('device-action-desc').textContent=(kind==='ring'?'Play a 30-second alarm on ':kind==='lock'?'Lock the screen of ':kind==='end_lost'?'Verify your account to clear Lost Mode for ':kind==='unlock'?'Generate a removal authorization for ':'Revoke Corefind access for ')+d.model+'. This only works for your enrolled device.';$('device-action-confirm').textContent=kind==='remove'?'Remove':kind==='ring'?'Ring':kind==='unlock'?'Generate unlock token':kind==='end_lost'?'Verify account':'Lock';$('unlock-risk-wrap').hidden=kind!=='unlock';$('unlock-risk').checked=false;$('unlock-risk').required=kind==='unlock';$('device-action-password').value='';$('device-dialog').showModal();$('device-action-password').focus();}
-$('device-action-cancel').addEventListener('click',()=>$('device-dialog').close());$('device-dialog').addEventListener('close',()=>{$('device-action-password').value='';$('lost-contact').value='';pendingDeviceAction=null;});
-$('device-action-form').addEventListener('submit',e=>{e.preventDefault();const p=pendingDeviceAction;if(!p)return;const data={device_id:p.id,password:$('device-action-password').value};if(p.kind==='unlock'){if(!$('unlock-risk').checked){$('unlock-risk').reportValidity();return;}data.accept_risk=true;}else if(p.kind!=='remove')data.action=p.kind;if(p.kind==='lock'&&p.lostSupported){data.release_mode='account';data.contact=$('lost-contact').value.trim();}$('device-dialog').close();action(async()=>{try{const result=await api('corefind/'+(p.kind==='remove'?'remove':p.kind==='unlock'?'unlock':'command'),'POST',data);if(p.kind==='unlock'){clearUnlock();if(!/^dc_unlock_[A-Za-z0-9_-]{43}$/.test(result.unlock_token))throw Error('Unexpected unlock token response.');drawTicketQr('unlock-qr',result.qr_rows);unlockSecret=result.unlock_token;$('unlock-code').textContent=unlockSecret;$('unlock-result').hidden=false;unlockTimer=setTimeout(clearUnlock,600000);notice('Unlock token generated. Copy it now.','ok');}else{await loadDevices();notice(p.kind==='remove'?'Device removed.':p.kind==='end_lost'?(result.lost_mode?'Account verified. Confirm the phone credential to finish.':'Lost Mode cleared. Android screen lock is unchanged.'):'Command queued. Watch its status here.','ok');}}finally{data.password='';}});});
-async function loadDevices(){const seq=++deviceRead,marker=sessionMarker;const data=await api('corefind/devices');if(seq!==deviceRead||marker!==sessionMarker)return;const list=$('devices-list');list.replaceChildren();if(!Array.isArray(data.devices))throw Error('Unexpected Corefind response.');if(!data.devices.length){const p=document.createElement('p');p.className='muted';p.textContent='No enrolled devices yet.';list.append(p);return;}for(const d of data.devices){const row=document.createElement('div');row.className='device-row';const title=document.createElement('div');title.className='row spread';const name=document.createElement('strong');name.textContent=d.manufacturer+' '+d.model;const chip=document.createElement('span');chip.className='chip'+(d.online?'':' neutral');chip.textContent=d.online?'Online':'Offline';title.append(name,chip);const details=document.createElement('div');details.className='device-details';details.textContent='Product: '+d.product_name+' · Device: '+d.product_id+' · SDK '+d.sdk+' · '+(d.admin?'Lock enabled':'Ring only')+' · Last seen '+new Date(d.last_seen*1000).toLocaleString();const statusText=document.createElement('p');statusText.className='muted';const cmd=d.latest_command;statusText.textContent=cmd?'Last command: '+cmd.action+' · '+cmd.state:'No commands yet';const buttons=document.createElement('div');buttons.className='device-actions';for(const kind of ['ring','lock',...(d.lost_mode&&d.lost_mode.mode!=='phone'&&!d.lost_mode.web_ok?['end_lost']:[]),'unlock','remove']){const b=document.createElement('button');b.type='button';b.className=kind==='remove'?'danger compact':'secondary compact';b.textContent=kind==='ring'?'Ring':kind==='lock'?'Lock':kind==='end_lost'?'End Lost Mode':kind==='unlock'?'Unlock DCS':'Remove';const unavailable=(kind==='ring'||kind==='lock')&&((kind==='lock'&&(!d.admin||d.lost_mode))||['queued','delivered'].includes(cmd?.state));if(unavailable)b.dataset.unavailable='1';b.disabled=busy>0||unavailable;b.addEventListener('click',()=>devicePrompt(d,kind));buttons.append(b);}if(d.lost_mode){const l=document.createElement('p');l.className='muted';l.textContent='DroidCore Lost Mode active · '+({account:'DroidCore password',phone:'Phone password',both:'Both'}[d.lost_mode.mode]||'Unknown')+' · '+(d.lost_mode.web_ok?'Account verified. ':'')+(d.lost_mode.phone_ok?'Phone credential confirmed.':'');if(d.lost_mode.contact){const contact=document.createElement('p');contact.className='muted';contact.textContent='Contact: '+d.lost_mode.contact;row.append(title,details,statusText,l,contact,buttons);}else row.append(title,details,statusText,l,buttons);}else row.append(title,details,statusText,buttons);list.append(row);}}
-async function syncDevices(){if(!sessionMarker||document.hidden||busy||devicesRefreshing||$('corefind-panel').hidden)return;devicesRefreshing=true;try{await loadDevices();}catch(e){if(!sessionMarker)notice(e.message,'err');}finally{devicesRefreshing=false;}}
-$('refresh-devices').addEventListener('click',()=>action(async()=>{await loadDevices();notice('Device status refreshed.','ok');}));window.addEventListener('focus',syncDevices);document.addEventListener('visibilitychange',syncDevices);setInterval(syncDevices,15000);
-$('choose-photo').addEventListener('click',()=>$('photo-file').click());$('remove-photo').addEventListener('click',()=>action(async()=>{setProfile(await api('profile','POST',{avatar_jpeg:null}));notice('Profile photo removed.','ok');}));
-$('photo-file').addEventListener('change',()=>action(async()=>{const f=$('photo-file').files[0];$('photo-file').value='';if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024)throw Error('Choose a JPG, PNG or WebP image under 8 MB.');const bitmap=await createImageBitmap(f);try{const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#eeeeee';ctx.fillRect(0,0,128,128);const side=Math.min(bitmap.width,bitmap.height);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);let jpeg=c.toDataURL('image/jpeg',.78).split(',')[1];if(jpeg.length>14600)jpeg=c.toDataURL('image/jpeg',.55).split(',')[1];if(jpeg.length>14600)throw Error('Image could not be compressed into the profile photo limit.');setProfile(await api('profile','POST',{avatar_jpeg:jpeg}));notice('Profile photo saved.','ok');}finally{bitmap.close();}}));
-async function loadStore(){const seq=++storeRead,session=sessionMarker;const st=await api('store/status');if(session!==sessionMarker||seq!==storeRead)return;if(st.repo_url.replace(/\/$/,'')!==EXPECTED_REPO||st.repo_username!=='droidcore'||!Array.isArray(st.tickets))throw Error('Unexpected repository configuration.');let t=terms;if(!t||t.version!==st.terms_version)t=await api('store/terms');if(session!==sessionMarker||seq!==storeRead)return;if(!terms||terms.version!==t.version||st.active)$('accept-terms').checked=false;status=st;terms=t;const tickets=st.tickets;$('repo-url').textContent=EXPECTED_REPO+'/';$('terms-text').textContent=t.text;$('activate-panel').hidden=!st.available||st.active;$('activate-store').disabled=busy>0||!st.available||st.active||!$('accept-terms').checked;$('store-chip').textContent=!st.available?'Store not assigned':tickets.length?'Store active':'Store available';$('store-chip').className='chip'+(!st.available?' neutral':'');$('store-state').textContent=!st.available?'No catalog assigned to this account. Ask a DroidCore administrator for access.':tickets.length>1?'Multiple previously issued tickets are still active. Revoke them before generating a new ticket.':st.active?`A Store ticket is already active${st.active_current_session?' in this browser session':' on another device or session'}. Revoke the active ticket to issue a replacement.`:'Your assigned catalog is ready. Generate a Store ticket to connect F-Droid.';const list=$('keys-list');list.replaceChildren();if(!tickets.length){const p=document.createElement('p');p.className='muted';p.textContent='No active Store tickets.';list.append(p);}for(const ticket of tickets){const row=document.createElement('div');row.className='keyrow';const content=document.createElement('div');content.className='grow';const strong=document.createElement('strong');strong.textContent=ticket.current_session?'This browser session':'Another device/session';const date=document.createElement('div');date.className='min-note';date.textContent='Expires '+new Date(ticket.expires*1000).toLocaleString();content.append(strong,date);const button=document.createElement('button');button.type='button';button.className='danger';button.textContent='Revoke';button.disabled=busy>0;button.addEventListener('click',()=>{if(!confirm('Revoke this Store ticket? F-Droid clients using it will lose repository access.'))return;action(async()=>{await api('store/keys/revoke','POST',{id:ticket.id});if(ticket.current_session)clearKey();await loadStore();notice('Store ticket revoked.','ok');});});row.append(content,button);list.append(row);}if(!st.active_current_session)clearKey();$('revoke-all').disabled=busy>0||!tickets.length;}
-async function syncStore(){if(!sessionMarker||document.hidden||busy||refreshing)return;refreshing=true;try{await loadStore();}catch(e){if(!sessionMarker)notice(e.message,'err');}finally{refreshing=false;}}
-window.addEventListener('focus',syncStore);document.addEventListener('visibilitychange',syncStore);setInterval(syncStore,15000);
-$('refresh-store').addEventListener('click',()=>action(async()=>{await loadStore();notice('Store status refreshed.','ok');}));$('accept-terms').addEventListener('change',()=>{$('activate-store').disabled=busy>0||!status?.available||status?.active||!$('accept-terms').checked;});
-$('activate-store').addEventListener('click',()=>action(async()=>{if(!terms||!$('accept-terms').checked||status?.active)return;clearKey();let result;try{result=await api('store/activate','POST',{accepted:true,terms_version:terms.version});}catch(e){await loadStore();throw e;}const issued=result.ticket||result.auth_key;if(!/^dc_repo_[A-Za-z0-9_-]{43}$/.test(issued)||result.repo_url.replace(/\/$/,'')!==EXPECTED_REPO||result.repo_username!=='droidcore')throw Error('Unexpected Store ticket response.');newKey=issued;$('repo-key').textContent=newKey;$('new-key-panel').hidden=false;await loadStore();notice('Store ticket generated. Copy it now; it cannot be retrieved later.','ok');}));
-$('copy-key').addEventListener('click',()=>action(async()=>{if(newKey){await navigator.clipboard.writeText(newKey);notice('Store ticket copied. Keep it private.','ok');}}));$('copy-url').addEventListener('click',()=>action(async()=>{if(newKey){const u='https://droidcore:'+newKey+'@bindb.online/droidcore-account/repo/';await navigator.clipboard.writeText(u);notice('F-Droid repository URL copied. Paste directly into F-Droid.','ok');}}));$('revoke-all').addEventListener('click',()=>{if(!confirm('Revoke all Store tickets on ALL devices? Every connected F-Droid client will lose repository access until it gets a new ticket.'))return;action(async()=>{await api('store/keys/revoke','POST',{all:true});clearKey();await loadStore();notice('All Store tickets revoked.','ok');});});restoreSession();
-</script></body></html>
+<main id="main" tabindex="-1">
+<p id="loading" class="muted center" role="status">Checking your session…</p>
+
+<section id="offline" class="gate" hidden>
+<h1>Can’t reach DroidCore</h1>
+<p class="muted" id="offline-text"></p>
+<button id="retry" class="filled" type="button">Try again</button>
+</section>
+
+<section id="signin" class="gate" hidden>
+<h1 id="signin-title">Sign in</h1>
+<p class="muted" id="signin-sub">Use your DroidCore Account. This is separate from a BinDB account.</p>
+<form id="login-form">
+<label for="login-user">Username</label>
+<input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]{2,31}" title="3 to 32 letters, numbers, dots, dashes or underscores">
+<div id="reg-name-wrap" hidden><label for="reg-name">Display name (optional)</label>
+<input id="reg-name" name="name" autocomplete="nickname" maxlength="32"></div>
+<label for="login-password">Password</label>
+<input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128" aria-describedby="password-hint">
+<p class="hint" id="password-hint" hidden>At least 12 characters. DroidCore can’t recover a lost password, so keep it in a password manager.</p>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button id="login-button" type="submit" class="filled">Sign in</button>
+<button id="toggle-register" class="text" type="button">Create account</button></div>
+</form>
+<p class="hint">You stay signed in on this browser for up to 7&nbsp;days.</p>
+</section>
+
+<div id="dashboard" hidden>
+<nav id="tabs" aria-label="Account">
+<a href="#overview">Overview</a>
+<a href="#personal">Personal information</a>
+<a href="#security">Security</a>
+<a href="#devices">Devices</a>
+<a href="#store">Store</a>
+<a href="#privacy">Privacy</a>
+<a href="#about">About</a>
+</nav>
+<div id="content">
+
+<section id="overview-panel" hidden>
+<div class="person"><span class="avatar" data-avatar></span><div><h1 id="welcome"></h1><p class="muted" id="handle" translate="no"></p></div></div>
+<div id="overview-rows"></div>
+</section>
+
+<section id="personal-panel" hidden>
+<h1>Personal information</h1>
+<h2>Profile picture</h2>
+<div class="person"><span class="avatar" data-avatar></span><div>
+<div class="actions"><button id="choose-photo" class="tonal" type="button">Choose picture</button>
+<button id="remove-photo" class="text" type="button">Remove</button></div>
+<p class="hint">JPEG, PNG or WebP. It is cropped to a small square on this device before upload.</p></div></div>
+<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Profile picture file" hidden>
+<h2>Display name</h2>
+<form id="display-form">
+<label for="display-name">Name shown in DroidCore</label>
+<input id="display-name" name="name" autocomplete="nickname" maxlength="32" required>
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="filled" type="submit">Save name</button></div>
+</form>
+<h2>Username</h2>
+<p class="muted">You sign in with this. Your old username stays reserved for you.</p>
+<form id="rename-form">
+<label for="new-username">Username</label>
+<input id="new-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]{2,31}" title="3 to 32 letters, numbers, dots, dashes or underscores">
+<label for="rename-password">Current password</label>
+<input id="rename-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="filled" type="submit">Change username</button></div>
+</form>
+</section>
+
+<section id="security-panel" hidden>
+<h1>Security</h1>
+<h2>Where you’re signed in</h2>
+<div id="sessions-list" aria-busy="true"><p class="muted">Loading…</p></div>
+<div class="actions"><button id="revoke-others" class="text danger" type="button" hidden>Sign out everywhere else</button></div>
+<h2>Password</h2>
+<p class="muted">Changing it signs out every other device and revokes their Store tickets. Corefind stays on, so a lost phone can still be found.</p>
+<form id="password-form">
+<input class="away" name="username" autocomplete="username" id="password-user" tabindex="-1" aria-hidden="true" readonly>
+<label for="current-password">Current password</label>
+<input id="current-password" name="current" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+<label for="new-password">New password</label>
+<input id="new-password" name="new" type="password" autocomplete="new-password" required minlength="12" maxlength="128" aria-describedby="new-hint">
+<p class="hint" id="new-hint">At least 12 characters.</p>
+<label for="confirm-password">New password again</label>
+<input id="confirm-password" name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="filled" type="submit">Change password</button></div>
+</form>
+<h2>Recent activity</h2>
+<div id="activity-list"><p class="muted">Loading…</p></div>
+</section>
+
+<section id="devices-panel" hidden>
+<h1>Devices</h1>
+<p class="muted">Phones with Corefind turned on. A phone must be online to ring or lock, and a request expires after 10&nbsp;minutes.</p>
+<div id="devices-list"><p class="muted">Loading…</p></div>
+<div id="unlock-result" class="secret" hidden>
+<h2>Removal code</h2>
+<p class="muted">On the phone, open DroidCore Settings, Corefind, Use a removal code. The code works once and expires in 10&nbsp;minutes. It does not unlock the phone’s screen.</p>
+<canvas id="unlock-qr" width="1" height="1" role="img" aria-label="QR code with the removal code"></canvas>
+<code id="unlock-code" translate="no"></code>
+<div class="actions"><button id="copy-unlock" class="tonal" type="button">Copy code</button><button id="clear-unlock" class="text" type="button">Hide</button></div>
+</div>
+<h2>Add a phone</h2>
+<p class="muted">Sign in to DroidCore on the phone, then create an activation code here and scan it under Corefind.</p>
+<form id="activation-form">
+<label for="activation-password">Current password</label>
+<input id="activation-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+<p class="error" role="alert" hidden></p>
+<div class="actions"><button class="filled" type="submit">Create activation code</button></div>
+</form>
+<div id="activation-result" class="secret" hidden>
+<canvas id="activation-qr" width="1" height="1" role="img" aria-label="QR code with the activation code"></canvas>
+<code id="activation-code" translate="no"></code>
+<p class="hint">Works once and expires in 10&nbsp;minutes. Creating another cancels this one.</p>
+<div class="actions"><button id="copy-activation" class="tonal" type="button">Copy code</button><button id="clear-activation" class="text" type="button">Hide</button></div>
+</div>
+</section>
+
+<section id="store-panel" hidden>
+<h1>Store</h1>
+<h2>Your private catalog</h2>
+<p id="store-state">Loading…</p>
+<div id="activate-panel" hidden>
+<div class="terms" id="terms-text" tabindex="0" role="region" aria-label="Store terms"></div>
+<label class="check"><input type="checkbox" id="accept-terms"><span>I accept the Store terms</span></label>
+<div class="actions"><button class="filled" id="activate-store" type="button">Activate Store</button></div>
+</div>
+<div id="new-key-panel" class="secret" hidden>
+<h3>Add this address in F-Droid</h3>
+<p class="muted">Open F-Droid, Settings, Repositories, then add a repository and paste the address. It contains your ticket and is shown only once.</p>
+<code id="repo-key" translate="no"></code>
+<div class="actions"><button id="copy-url" class="tonal" type="button">Copy address</button><button id="hide-key" class="text" type="button">Hide</button></div>
+</div>
+<div id="keys-list"></div>
+<div class="actions"><button id="revoke-all" class="text danger" type="button" hidden>Revoke all tickets</button></div>
+<h2>Public repository</h2>
+<p class="muted">DroidCore Services updates for everyone. No account or ticket needed.</p>
+<dl><dt>Address</dt><dd><code id="base-url" translate="no"></code></dd><dt>Fingerprint</dt><dd><code id="base-print" translate="no"></code></dd></dl>
+<div class="actions"><button id="copy-base" class="tonal" type="button">Copy address with fingerprint</button></div>
+</section>
+
+<section id="privacy-panel" hidden>
+<h1>Privacy</h1>
+<h2>What DroidCore keeps</h2>
+<ul>
+<li>Your username, display name, picture and a one-way hash of your password.</li>
+<li>Where you’re signed in: a device name, when it signed in and when it was last active. No location or IP address is kept with a session.</li>
+<li>Account activity for 90&nbsp;days.</li>
+<li>Store terms you accepted and your active ticket.</li>
+<li>For Corefind phones: model, Android version, last contact, recent requests and any contact message you set.</li>
+</ul>
+<p class="muted">Corefind does not collect location. Network addresses are used for a short time to limit repeated sign-in attempts.</p>
+<h2>Download your data</h2>
+<p class="muted">A JSON file with everything above except password and ticket hashes.</p>
+<div class="actions"><button id="export" class="tonal" type="button">Download data</button></div>
+<h2>Delete account</h2>
+<p class="muted">Signs you out everywhere, cancels Store access and removes your Corefind phones. This can’t be undone. DroidCore stays installed on your phones.</p>
+<div class="actions"><button id="delete-account" class="text danger" type="button">Delete account</button></div>
+</section>
+
+<section id="about-panel" hidden>
+<h1>About</h1>
+<p>DroidCore adds an account, an app store and lost-phone tools to Android Settings on LineageOS. It is an add-on, not a full ROM.</p>
+<ul class="links">
+<li><a href="https://github.com/droidcore/droidcore-services" rel="noreferrer">Source code on GitHub</a></li>
+<li><a href="https://github.com/droidcore/droidcore-services/releases" rel="noreferrer">Releases</a></li>
+<li><a href="https://github.com/droidcore/droidcore-services/issues" rel="noreferrer">Report a problem</a></li>
+</ul>
+<p class="muted">Licensed under Apache-2.0. The robot is modified from work created and shared by Google and used according to the Creative Commons 3.0 Attribution License. DroidCore is not affiliated with Google or LineageOS.</p>
+</section>
+</div>
+</div>
+</main>
+
+<p id="notice" role="status" aria-live="polite"></p>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+<form id="dialog-form" method="dialog">
+<h2 id="dialog-title"></h2>
+<p id="dialog-text" class="muted"></p>
+<div data-field="username" hidden><label for="dialog-username">Type your username to confirm</label><input id="dialog-username" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32"></div>
+<div data-field="contact" hidden><label for="dialog-contact">Message on the lock screen (optional)</label><input id="dialog-contact" name="contact" autocomplete="off" maxlength="160" placeholder="If found, please call…"><p class="hint">Anyone holding the phone can read this.</p></div>
+<div data-field="password" hidden><label for="dialog-password">Current password</label><input id="dialog-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128"></div>
+<p class="error" role="alert" hidden></p>
+<div class="actions end"><button id="dialog-cancel" class="text" type="button">Cancel</button><button id="dialog-confirm" class="filled" type="submit"></button></div>
+</form>
+</dialog>
+<script>/*account.js*/</script>
+</body>
+</html>

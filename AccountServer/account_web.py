@@ -7,7 +7,19 @@ from PIL import Image, UnidentifiedImageError
 from privacy import record, username_retired
 
 MAX_AVATAR=11000
-HTML_FILE=Path(__file__).resolve().parent/'dashboard'/'account.html'
+DASHBOARD=Path(__file__).resolve().parent/'dashboard'
+ORIGIN_LIMIT=65536
+
+def build_dashboard():
+    """Inline the page's one stylesheet and one script and hash both for the CSP."""
+    def digest(data):return "'sha256-"+base64.b64encode(hashlib.sha256(data).digest()).decode()+"'"
+    html=(DASHBOARD/'account.html').read_bytes();hashes=[]
+    for name,tag in (('account.js',b'script'),('account.css',b'style')):
+        asset=(DASHBOARD/name).read_bytes().strip();slot=b'<%b>/*%b*/</%b>'%(tag,name.encode(),tag)
+        if html.count(slot)!=1 or b'</'+tag in asset.lower():raise RuntimeError('Invalid dashboard assets')
+        html=html.replace(slot,b'<%b>%b</%b>'%(tag,asset,tag));hashes.append(digest(asset))
+    if len(html)>ORIGIN_LIMIT:raise RuntimeError('Dashboard exceeds the origin proxy limit')
+    return html,hashes[0],hashes[1]
 
 def avatar_bytes(encoded):
     if not isinstance(encoded,str) or len(encoded)>14800:raise ValueError('Invalid photo size')
@@ -38,13 +50,11 @@ def init_web(app,db_file,conn,authenticate,take,name_ok,user_re,public):
     def profile(row):
         photo=conn().execute('SELECT jpeg FROM profile_photos WHERE account_id=?',(row['id'],)).fetchone()
         return {'account':public(row),'avatar_jpeg':base64.b64encode(photo[0]).decode('ascii') if photo else None}
+    html,script,style=build_dashboard()
     @app.get('/account')
     @app.get('/account/')
     def dashboard():
-        html=HTML_FILE.read_bytes();script=re.findall(rb'<script>(.*?)</script>',html,re.S);style=re.findall(rb'<style>(.*?)</style>',html,re.S)
-        if len(script)!=1 or len(style)!=1:raise RuntimeError('Invalid dashboard assets')
-        def digest(data):return "'sha256-"+base64.b64encode(hashlib.sha256(data).digest()).decode()+"'"
-        csp="default-src 'none'; script-src "+digest(script[0])+"; style-src "+digest(style[0])+"; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+        csp="default-src 'none'; script-src "+script+"; style-src "+style+"; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
         return Response(html,mimetype='text/html',headers={'Content-Security-Policy':csp,'X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
     @app.get('/v1/profile')
     def get_profile():
