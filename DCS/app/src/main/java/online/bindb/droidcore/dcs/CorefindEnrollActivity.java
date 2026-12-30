@@ -49,6 +49,8 @@ public final class CorefindEnrollActivity extends CodePage {
                 try { AccountApi.request("/v1/corefind/unenroll", new JSONObject(), response.getString("device_token")); } catch (Exception ignored) {}
                 throw e;
             }
+            // Here, not in onDone: the person may already have left this screen.
+            CorefindService.start(this);
             return () -> draft(R.id.code, "");
         });
     }
@@ -58,7 +60,6 @@ public final class CorefindEnrollActivity extends CodePage {
     }
     @Override protected void onDone(String tag, boolean ok) {
         if (!new CorefindStore(this).active()) return;
-        CorefindService.start(this);
         toast(R.string.corefind_turned_on);
         finish();
     }
