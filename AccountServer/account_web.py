@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import request, jsonify, Response
 from werkzeug.security import check_password_hash, generate_password_hash
 from PIL import Image, UnidentifiedImageError
+from privacy import record, username_retired
 
 MAX_AVATAR=11000
 HTML_FILE=Path(__file__).resolve().parent/'dashboard'/'account.html'
@@ -90,10 +91,11 @@ def init_web(app,db_file,conn,authenticate,take,name_ok,user_re,public):
             if not latest:db.rollback();return fail('Session expired or invalid.',401)
             if latest['password_hash']!=row['password_hash']:db.rollback();return fail('Please authenticate again.',403)
             reserved=db.execute('SELECT account_id FROM reserved_usernames WHERE username=?',(username,)).fetchone()
-            if reserved and reserved[0]!=row['id']:db.rollback();return fail('Username unavailable.',409)
+            if (reserved and reserved[0]!=row['id']) or username_retired(db,username):db.rollback();return fail('Username unavailable.',409)
             if not reserved and db.execute('SELECT COUNT(*) FROM reserved_usernames WHERE account_id=?',(row['id'],)).fetchone()[0]>=32:db.rollback();return fail('Username history limit reached; choose one of your previous usernames.',409)
             db.execute('INSERT OR IGNORE INTO reserved_usernames VALUES (?,?)',(username,row['id']))
             db.execute('UPDATE accounts SET username=? WHERE id=?',(username,row['id']))
+            record(db,row['id'],'username_changed')
             db.commit()
         except sqlite3.IntegrityError:db.rollback();return fail('Username unavailable.',409)
         except Exception:db.rollback();raise
@@ -110,7 +112,7 @@ def init_web(app,db_file,conn,authenticate,take,name_ok,user_re,public):
         if old==new:return fail('Choose a different password.')
         if not take('password:'+row['id'],5,300):return fail('Try again later.',429)
         if not check_password_hash(row['password_hash'],old):return fail('Current password is incorrect.',403)
-        hashed=generate_password_hash(new,method='scrypt:32768:8:1')
+        hashed=generate_password_hash(new,method='scrypt:32768:8:3')
         db=conn();db.execute('BEGIN IMMEDIATE')
         try:
             latest=current(db,row,digest)
@@ -120,6 +122,7 @@ def init_web(app,db_file,conn,authenticate,take,name_ok,user_re,public):
             db.execute('DELETE FROM sessions WHERE account_id=? AND digest<>?',(row['id'],digest))
             db.execute('DELETE FROM corefind_unlocks WHERE device_id IN (SELECT id FROM corefind_devices WHERE account_id=?)',(row['id'],))
             db.execute('DELETE FROM corefind_activations WHERE account_id=?',(row['id'],))
+            record(db,row['id'],'password_changed')
             db.commit()
         except Exception:db.rollback();raise
         return jsonify(ok=True,other_sessions_revoked=True)

@@ -1,8 +1,8 @@
 """Narrow HTTP bridge for Cloudflare's existing BinDB origin; only scoped DroidCore browser tickets and approved headers."""
-import http.client,json,re
+import http.client,ipaddress,json,re
 from werkzeug.wrappers import Request,Response
 PREFIX='/droidcore-account/'
-ROUTES={'v1/health':'GET','v1/register':'POST','v1/login':'POST','v1/me':'GET','v1/logout':'POST','v1/store/terms':'GET','v1/store/status':'GET','v1/store/activate':'POST','v1/store/revoke':'POST','v1/profile':('GET','POST'),'v1/account/username':'POST','v1/account/password':'POST','v1/corefind/devices':'GET','v1/corefind/activation':'POST','v1/corefind/enroll':'POST','v1/corefind/command':'POST','v1/corefind/remove':'POST','v1/corefind/poll':'POST','v1/corefind/ack':'POST','v1/corefind/unenroll':'POST','v1/corefind/unlock':'POST','v1/corefind/consume-unlock':'POST','v1/store/keys':'GET','v1/store/keys/revoke':'POST'}
+ROUTES={'v1/health':'GET','v1/register':'POST','v1/login':'POST','v1/me':'GET','v1/logout':'POST','v1/store/terms':'GET','v1/store/status':'GET','v1/store/activate':'POST','v1/store/revoke':'POST','v1/profile':('GET','POST'),'v1/account/username':'POST','v1/account/password':'POST','v1/corefind/devices':'GET','v1/corefind/activation':'POST','v1/corefind/enroll':'POST','v1/corefind/command':'POST','v1/corefind/remove':'POST','v1/corefind/poll':'POST','v1/corefind/ack':'POST','v1/corefind/unenroll':'POST','v1/corefind/unlock':'POST','v1/corefind/consume-unlock':'POST','v1/store/keys':'GET','v1/store/keys/revoke':'POST','v1/sessions':'GET','v1/sessions/revoke':'POST','v1/account/activity':'GET','v1/account/export':'GET','v1/account/delete':'POST'}
 MAX_BODY=16384;MAX_JSON=65536;MAX_FILE=512*1024*1024
 HOSTS={'bindb.online','api.bindb.online'}
 BROWSER_COOKIE='__Secure-DroidCoreBrowser'
@@ -22,6 +22,9 @@ class DroidCoreOriginProxy:
         origin=environ.get('HTTP_ORIGIN')
         if method=='POST' and origin and origin!='https://'+host:return finish(error('Cross-origin request rejected.',403))
         req=Request(environ);headers={'Accept':'application/octet-stream, application/json' if repo else 'application/json'}
+        # Cloudflare sets this on every request that reaches the BinDB origin.
+        try:headers['X-DroidCore-Client-IP']=str(ipaddress.ip_address(req.headers.get('CF-Connecting-IP','')))
+        except ValueError:pass
         auth=req.headers.get('Authorization','')
         browser=not repo and not site and req.headers.get('X-DroidCore-Browser')=='1'
         if browser:

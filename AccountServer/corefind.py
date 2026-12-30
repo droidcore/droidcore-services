@@ -3,6 +3,7 @@ import hashlib,re,secrets,sqlite3,time,unicodedata,uuid
 import qrcode
 from flask import request,jsonify
 from werkzeug.security import check_password_hash
+from privacy import record
 IDENT=re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 DEVICE_TOKEN=re.compile(r'^dc_device_[A-Za-z0-9_-]{43}$')
 COMMAND_TTL=600
@@ -105,6 +106,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
    if not latest or latest['password_hash']!=a['password_hash']:db.rollback();return err('Please authenticate again.',401)
    db.execute('DELETE FROM corefind_activations WHERE account_id=? OR expires<=?',(a['id'],now))
    db.execute('INSERT INTO corefind_activations VALUES (?,?,?,?)',(hashlib.sha256(ticket.encode()).hexdigest(),a['id'],session_digest,now+ACTIVATION_TTL))
+   record(db,a['id'],'activation_ticket_created')
    db.commit()
   except Exception:db.rollback();raise
   return jsonify(activation_ticket=ticket,expires=now+ACTIVATION_TTL,qr_rows=qr_rows)
@@ -129,7 +131,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
    ticket_digest=hashlib.sha256(data['activation_ticket'].encode()).hexdigest()
    consumed=db.execute('DELETE FROM corefind_activations WHERE digest=? AND account_id=? AND expires>? AND session_digest IN (SELECT digest FROM sessions WHERE account_id=? AND expires>?)',(ticket_digest,a['id'],now,a['id'],now)).rowcount
    if consumed!=1:db.rollback();return err('Invalid, expired or already used activation ticket.',403)
-   db.execute('INSERT INTO corefind_devices VALUES (?,?,?,?,?,?,?,?,?,?,?)',(uid,a['id'],hashlib.sha256(token.encode()).hexdigest(),*fields,data['sdk'],int(data['admin']),now,now));db.commit()
+   db.execute('INSERT INTO corefind_devices VALUES (?,?,?,?,?,?,?,?,?,?,?)',(uid,a['id'],hashlib.sha256(token.encode()).hexdigest(),*fields,data['sdk'],int(data['admin']),now,now));record(db,a['id'],'device_enrolled',fields[0]);db.commit()
   except Exception:db.rollback();raise
   return jsonify(device_id=uid,device_token=token)
  @app.post('/v1/corefind/command')
@@ -155,7 +157,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
    if data['action']=='end_lost':
     lost=lost_state(db,d['id'])
     if not lost or lost['mode']=='phone':db.rollback();return err('Use the enrolled phone to end this Lost Mode.',409)
-    db.execute('UPDATE corefind_lost SET web_ok=1 WHERE device_id=? AND active=1',(d['id'],));clear_if_verified(db,d['id']);db.commit()
+    db.execute('UPDATE corefind_lost SET web_ok=1 WHERE device_id=? AND active=1',(d['id'],));clear_if_verified(db,d['id']);record(db,a['id'],'lost_mode_verified',d['model']);db.commit()
     return jsonify(ok=True,lost_mode=lost_state(db,d['id']))
    if mode and not db.execute('SELECT 1 FROM corefind_lost_capable WHERE device_id=?',(d['id'],)).fetchone():db.rollback();return err('Update DroidCore on this device first.',409)
    if data['action']=='lock' and lost_state(db,d['id']):db.rollback();return err('Lost Mode is already active.',409)
@@ -164,6 +166,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
    if db.execute("SELECT 1 FROM corefind_commands WHERE device_id=? AND state IN ('queued','delivered')",(d['id'],)).fetchone():db.rollback();return err('A command is already pending.',409)
    db.execute('INSERT INTO corefind_commands VALUES (?,?,?,?,?,?,?)',(uid,d['id'],data['action'],'queued',now,now+COMMAND_TTL,now))
    if mode:db.execute('INSERT OR REPLACE INTO corefind_lost(device_id,command_id,mode,contact) VALUES (?,?,?,?)',(d['id'],uid,mode,contact))
+   record(db,a['id'],'device_'+data['action']+'_requested',d['model'])
    db.commit()
   except Exception:db.rollback();raise
   return jsonify(command_id=uid,state='queued',expires=now+COMMAND_TTL)
@@ -179,7 +182,9 @@ def init_corefind(app,dbfile,conn,authenticate,take):
   try:
    latest=current_account(db,a,digest)
    if not latest or latest['password_hash']!=a['password_hash']:db.rollback();return err('Please authenticate again.',401)
-   removed=db.execute('DELETE FROM corefind_devices WHERE id=? AND account_id=?',(data['device_id'],a['id'])).rowcount;db.commit()
+   removed=db.execute('DELETE FROM corefind_devices WHERE id=? AND account_id=?',(data['device_id'],a['id'])).rowcount
+   if removed:record(db,a['id'],'device_removed')
+   db.commit()
   except Exception:db.rollback();raise
   return jsonify(ok=True) if removed else err('Device not found.',404)
  @app.post('/v1/corefind/poll')
@@ -224,7 +229,8 @@ def init_corefind(app,dbfile,conn,authenticate,take):
  def unenroll():
   d=device_auth()
   if not d:return err('Device enrollment expired or invalid.',401)
-  with conn() as db:db.execute('DELETE FROM corefind_devices WHERE id=? AND digest=?',(d['id'],d['digest']))
+  with conn() as db:
+   if db.execute('DELETE FROM corefind_devices WHERE id=? AND digest=?',(d['id'],d['digest'])).rowcount:record(db,d['account_id'],'device_removed',d['model'])
   return jsonify(ok=True)
 
  @app.post('/v1/corefind/unlock')
@@ -242,7 +248,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
    device=db.execute('SELECT id FROM corefind_devices WHERE id=? AND account_id=?',(data['device_id'],a['id'])).fetchone()
    if not device:db.rollback();return err('Device not found.',404)
    db.execute('DELETE FROM corefind_unlocks WHERE device_id=? OR expires<=?',(device['id'],now))
-   db.execute('INSERT INTO corefind_unlocks VALUES (?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),device['id'],now+COMMAND_TTL));db.commit()
+   db.execute('INSERT INTO corefind_unlocks VALUES (?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),device['id'],now+COMMAND_TTL));record(db,a['id'],'unlock_token_created');db.commit()
   except Exception:db.rollback();raise
   return jsonify(unlock_token=token,expires=now+COMMAND_TTL,qr_rows=qr_rows)
  @app.post('/v1/corefind/consume-unlock')
@@ -268,6 +274,7 @@ def init_corefind(app,dbfile,conn,authenticate,take):
     db.execute("UPDATE corefind_commands SET state='expired',updated=? WHERE device_id=? AND action='lock' AND state='queued'",(now,device['id']))
    else:
     db.execute('DELETE FROM corefind_devices WHERE id=?',(device['id'],))
+   record(db,account['id'],'unlock_token_used',device['model'])
    db.commit()
   except Exception:db.rollback();raise
   return jsonify(ok=True,action=data['action'])

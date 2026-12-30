@@ -2,6 +2,7 @@
 import base64, hashlib, json, os, re, secrets, time
 from pathlib import Path
 from flask import request, jsonify, send_from_directory
+from privacy import record
 
 VIEW_RE=re.compile(r'^[a-z0-9][a-z0-9_-]{0,47}$')
 KEY_RE=re.compile(r'^dc_repo_[A-Za-z0-9_-]{43}$')
@@ -86,7 +87,7 @@ def init_store(app, db_file, conn, authenticate):
             # tickets of any other session are never replaced during activation.
             db.execute('DELETE FROM store_keys WHERE session_digest=?',(session,))
             db.execute('INSERT OR REPLACE INTO store_terms VALUES (?,?,?)',(row['id'],app.config['STORE_TERMS_VERSION'],now))
-            db.execute('INSERT INTO store_keys VALUES (?,?,?,?,?,?)',(digest,row['id'],session,app.config['STORE_TERMS_VERSION'],now,expires));db.commit()
+            db.execute('INSERT INTO store_keys VALUES (?,?,?,?,?,?)',(digest,row['id'],session,app.config['STORE_TERMS_VERSION'],now,expires));record(db,row['id'],'store_ticket_created');db.commit()
         except Exception:db.rollback();raise
         return jsonify(ticket=key,auth_key=key,expires_at=expires,repo_username='droidcore',repo_url=app.config['STORE_REPO_URL'])
     @app.post('/v1/store/revoke')
@@ -96,7 +97,9 @@ def init_store(app, db_file, conn, authenticate):
         db=conn();db.execute('BEGIN IMMEDIATE')
         try:
             if not db.execute('SELECT 1 FROM sessions WHERE digest=? AND account_id=? AND expires>?',(session,row['id'],int(time.time()))).fetchone():db.rollback();return fail('Session expired or invalid.',401)
-            count=db.execute('DELETE FROM store_keys WHERE account_id=?',(row['id'],)).rowcount;db.commit()
+            count=db.execute('DELETE FROM store_keys WHERE account_id=?',(row['id'],)).rowcount
+            if count:record(db,row['id'],'store_ticket_revoked')
+            db.commit()
         except Exception:db.rollback();raise
         return jsonify(ok=True,revoked=count)
     @app.get('/v1/store/keys')
@@ -120,6 +123,7 @@ def init_store(app, db_file, conn, authenticate):
                 digests=[k['digest'] for k in own if secrets.compare_digest(key_id(k['digest']),payload['id'])]
                 if not digests:db.rollback();return fail('Ticket not found.',404)
                 count=db.execute('DELETE FROM store_keys WHERE account_id=? AND digest=?',(row['id'],digests[0])).rowcount
+            if count:record(db,row['id'],'store_ticket_revoked')
             db.commit()
         except Exception:db.rollback();raise
         return jsonify(ok=True,revoked=count)
