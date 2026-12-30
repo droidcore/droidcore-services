@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
 [[ "${1:-}" == --release && "$#" == 1 ]] || { echo 'Generic builds require explicit --release. Use ../LineageAddon/build.sh --pdb for serial-locked testing.'; exit 1; }
-version=0.1.1
+version=0.1.2
 keys="${RELEASE_KEYS:-$PWD/keys}"
 for f in app.pk8 app.x509.pem ota.pk8 ota.x509.pem; do [[ -r "$keys/$f" ]] || { echo "Missing release signing input: $f (initialize via initialize-release-keys.sh)"; exit 1; }; done
 java="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}/bin/java"

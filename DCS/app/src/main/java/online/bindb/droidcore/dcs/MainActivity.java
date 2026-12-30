@@ -7,11 +7,12 @@ import android.widget.EditText;
 
 /** Settings dashboard entry, discovered only when installed as a system package. */
 public final class MainActivity extends SettingsPage {
-    @Override public void onCreate(Bundle b) {super.onCreate(b);}
+    @Override public void onCreate(Bundle b) {super.onCreate(b);if(b==null&&!SetupActivity.done(this)&&!new AccountStore(this).active()){startActivity(new Intent(this,SetupActivity.class));}}
     @Override public void onResume(){super.onResume();render();}
     private void render(){
         page("DroidCore Settings");description("Manage your DroidCore experience.");
         AccountStore account=new AccountStore(this);CoreProfile profile=new CoreProfile(this);
+        section("Getting started");row("about","DroidCore setup","Account and public base mirror",()->startActivity(new Intent(this,SetupActivity.class)));
         section("Your account");row("account","DroidCore Account",account.active()?account.name()+" · @"+account.username():"Sign in to DroidCore",()->startActivity(new Intent(this,AccountActivity.class)));
         row("store","Store",account.active()?"Activate and manage repository access":"Sign in to activate",()->startActivity(new Intent(this,StoreActivity.class)));
         row("device","Corefind",new CorefindStore(this).active()?"Manage enrolled device and protection":"Find, ring and lock this device",()->startActivity(new Intent(this,CorefindActivity.class)));

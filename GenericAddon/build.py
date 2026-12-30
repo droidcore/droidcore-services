@@ -26,7 +26,7 @@ for mode in ('preflight','install','remove'):
  with zipfile.ZipFile(path) as z:assert z.testzip() is None
 payload={f'system/app/{name}/{name}.apk':data for name,data in apps.items()}
 with zipfile.ZipFile(a.out/f'{base}-v{a.version}-systemless.zip','w') as z:
- write(z,'module.prop',f'id=droidcore_generic\nname=DroidCore Generic (systemless)\nversion={a.version}\nversionCode=16\nauthor=DroidCore Project\ndescription=Fresh release for existing Magisk on LineageOS 18-24; no firmware writes.\n'.encode())
+ write(z,'module.prop',f'id=droidcore_generic\nname=DroidCore Generic (systemless)\nversion={a.version}\nversionCode=17\nauthor=DroidCore Project\ndescription=Fresh release for existing Magisk on LineageOS 18-24; no firmware writes.\n'.encode())
  write(z,'customize.sh',(root/'src/module-customize.sh').read_bytes(),True)
  write(z,'SHA256SUMS',sums(payload))
  for name,data in payload.items():write(z,name,data)

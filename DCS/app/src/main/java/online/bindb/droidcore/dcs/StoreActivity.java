@@ -24,7 +24,9 @@ public final class StoreActivity extends SettingsPage {
     private JSONObject request(String path,JSONObject body)throws Exception{return AccountApi.request(AccountApi.BASE_URL,path,body,account.token());}
     private void updateStatus(JSONObject next){status=next;if(!next.optBoolean("active_current_session",next.optBoolean("active")))freshTicket=null;}
     private void refresh(){run(()->{updateStatus(request("/v1/store/status",null));terms=request("/v1/store/terms",null);});}
-    private void render(){page("DroidCore Store");description("Access your account's private app repository in F-Droid.");
+    private void render(){page("DroidCore Store");description("DroidCore Base is public. Activate your private Store separately if needed.");
+        section("Public base mirror");row("store","DroidCore Base","DroidCore Services only · no login",()->copy("Public DroidCore mirror",SetupActivity.BASE_REPO,false));row("privacy","Repository fingerprint",SetupActivity.BASE_FINGERPRINT,()->copy("DroidCore Base fingerprint",SetupActivity.BASE_FINGERPRINT,false));
+        section("Private Store");
         if(!account.active()){section("Your account");row("account","Sign in to DroidCore","An active account is required.",()->startActivity(new Intent(this,AccountActivity.class)));return;}
         if(problem!=null)add(body,text(problem,14,R.color.dc_error),16);
         if(busy){description("Connecting…");return;}

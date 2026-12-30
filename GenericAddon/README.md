@@ -1,6 +1,6 @@
-# DroidCore Generic 0.1.1 — release candidates
+# DroidCore Generic 0.1.2 — release candidates
 
-Target: LineageOS 18–24, Android SDK 30–37. DCS 0.1.1 and QuikMenu 0.2.0 have no native libraries. Release APKs share a separate app signing certificate; OTA ZIPs use a separate recovery signing certificate. No developer serial IDs. The existing private debug beta (PDB) build path and signing identity remain separate.
+Target: LineageOS 18–24, Android SDK 30–37. DCS 0.1.2 and QuikMenu 0.2.0 have no native libraries. Release APKs share a separate app signing certificate; OTA ZIPs use a separate recovery signing certificate. No developer serial IDs. The existing private debug beta (PDB) build path and signing identity remain separate.
 
 These are **test candidates**, not universal validated firmware. Public development preview; no actual device flash or boot test of these generic builds. Recovery must accept the project release certificate through its normal verification mechanism; never disable signature checks or AVB to force installation.
 
@@ -22,3 +22,7 @@ Build: first package release APKs with Gradle, then `./build.sh --release` using
 ## Direct recovery removal
 
 First use Selfdestruct to confirm server revocation, clear local credentials and stop Corefind, then remove any installed data APK update through Android App Info. Flash only the matching signed `generic-remove` ZIP manually in recovery. It uses the same slot, filesystem, verification, snapshot and mapping checks as installation. It will remove only the precisely matching approved APKs and their empty dedicated directories, with rollback if the second move fails; unexpected files, symlinks or foreign builds are refused. It does not erase /data, boot, recovery, vendor or other apps. For a systemless module remove it normally through Magisk; for ROM integration use the maintainers' normal procedure. Generic removal is not hardware-tested.
+
+## First-run setup and public base repository
+
+On a clean install, opening DroidCore Settings offers an optional setup screen. Choose account sign-in or registration to establish the normal encrypted session, or skip. The setup page can be reopened from Settings. It does not replace or hook stock Lineage SetupWizard. The independent anonymous DroidCore Base F-Droid repository at https://bindb.online/droidcore-account/repo/base/repo contains only the release-signed DroidCore Services APK and signed repository metadata. Verify its SHA-256 certificate fingerprint: 18BB0D66124EDFD3A4A0A3482A87063808090A1C4E47BE121F8BCCECB3DCE408. Private Store access still requires a separate account and ticket.

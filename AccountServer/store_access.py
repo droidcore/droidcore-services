@@ -123,6 +123,30 @@ def init_store(app, db_file, conn, authenticate):
             db.commit()
         except Exception:db.rollback();raise
         return jsonify(ok=True,revoked=count)
+    @app.get('/repo/base/repo/<path:filename>')
+    def base_repo(filename):
+        # Independent public release directory: never an account view and never
+        # any private catalog. _public_base cannot match VIEW_RE.
+        if request.query_string or not valid_path(filename):return fail('Repository file not found.',404)
+        base=app.config['STORE_REPO_ROOT']
+        if not base:return fail('Repository file not found.',404)
+        branch=Path(base).resolve()/'_public_base'
+        directory=branch/'repo'; manifest=branch/'public-files.json'
+        try:
+            if branch.is_symlink() or directory.is_symlink() or manifest.is_symlink() or not directory.is_dir() or not manifest.is_file() or manifest.stat().st_size>65536:return fail('Repository file not found.',404)
+            allowed=json.loads(manifest.read_text())
+            if not isinstance(allowed,list) or len(allowed)>100 or filename not in allowed:return fail('Repository file not found.',404)
+            # Strict file types and package name even if a manifest is misconfigured.
+            if not (filename in {'entry.jar','index-v2.json'} or re.fullmatch(r'online\.bindb\.droidcore\.dcs_[0-9]+\.apk',filename) or re.fullmatch(r'icons(?:-[0-9]+)?/[A-Za-z0-9_.-]+\.png',filename)):return fail('Repository file not found.',404)
+            at=directory
+            for part in filename.split('/'):
+                at=at/part
+                if at.is_symlink():return fail('Repository file not found.',404)
+            if not at.is_file() or not at.resolve().is_relative_to(directory.resolve()):return fail('Repository file not found.',404)
+        except (OSError,ValueError,TypeError):return fail('Repository file not found.',404)
+        resp=send_from_directory(directory,filename,conditional=True,max_age=0)
+        resp.headers['Cache-Control']='public, max-age=0, must-revalidate'
+        return resp
     @app.get('/repo/<path:filename>')
     def store_repo(filename):
         # Never accept account bearer tokens, raw account passwords or URL-query secrets for repository access.

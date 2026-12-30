@@ -11,6 +11,7 @@
     <permission android:name="online.bindb.droidcore.dcs.permission.READ_CORE" android:protectionLevel="signature" />
     <uses-permission android:name="online.bindb.droidcore.dcs.permission.READ_CORE" />
     <application android:allowBackup="false" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:label="DroidCore Services" android:icon="@drawable/ic_dcs" android:theme="@style/AppTheme" android:supportsRtl="true">
+        <activity android:name=".SetupActivity" android:exported="false" android:label="DroidCore setup" />
         <activity android:name=".SelfDestructActivity" android:exported="false" android:label="Remove DroidCore" />
         <activity android:name=".UpdateActivity" android:exported="false" android:label="DroidCore updates" />
         <provider android:name=".UpdateFileProvider" android:authorities="online.bindb.droidcore.dcs.update" android:exported="false" android:grantUriPermissions="true" />
