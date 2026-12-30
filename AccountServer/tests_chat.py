@@ -71,6 +71,18 @@ with tempfile.TemporaryDirectory() as td:
     # --- Signing in to chat.
     check(c.post('/v1/chat/enroll', json={'device': 'NOSESSION1', 'label': ''}).status_code == 401, 'enrolling needs a session')
     check(c.post('/v1/chat/enroll', headers=bearer(alice.session), json={'device': 'ALICEPHONE', 'label': ''}).status_code == 409, 'a phone cannot be replaced')
+    # The relay sign-in: none until configured, then short-lived and without a name in it.
+    check(alice.post('relay', {}).status_code == 404, 'no relay configured')
+    os.environ.update(DROIDCORE_TURN_URL='turn:relay.test:3478', DROIDCORE_TURN_SECRET='s' * 40)
+    try:
+        relay = alice.post('relay', {})
+        check(relay.status_code == 200 and relay.json['urls'] == ['turn:relay.test:3478'], 'relay address')
+        expiry, name = relay.json['username'].split(':')
+        check(0 < int(expiry) - time.time() <= 3600 and len(name) == 16 and alice.user not in relay.get_data(as_text=True) and 'ssss' not in relay.get_data(as_text=True), 'one hour, no account and no secret')
+        check(c.post('/v1/chat/relay', headers=bearer(alice.session), json={}).status_code == 401, 'relay needs a chat phone')
+        check(alice.post('relay', {'x': 1}).status_code == 400, 'relay takes no fields')
+    finally:
+        del os.environ['DROIDCORE_TURN_URL'], os.environ['DROIDCORE_TURN_SECRET']
     check(c.post('/v1/chat/sync', headers=bearer(alice.session), json={'ack': 0}).status_code == 401, 'an account session is not a chat phone')
     check(c.get('/v1/me', headers=bearer(alice.token)).status_code == 401, 'a chat phone cannot open the account')
     check(c.post('/v1/chat/sync', headers={**bearer(alice.token), 'X-DroidCore-Browser': '1'}, json={'ack': 0}).status_code in (401, 403), 'not for the website')

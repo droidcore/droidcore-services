@@ -1,6 +1,6 @@
 # Test matrix
 
-Version 0.2.2, last updated 2026-12-30. "Not tested" means exactly that.
+Version 0.3.0, last updated 2026-12-30. "Not tested" means exactly that.
 
 ## Android
 
@@ -8,7 +8,10 @@ Emulators run AOSP system images, not LineageOS.
 
 | Check | Android 11 | Android 16 |
 | --- | --- | --- |
-| On-device tests (18 in 0.2.2) | Pass | Pass |
+| On-device tests (23 in 0.3.0) | Pass | Pass |
+| Setup downloads and installs F-Droid and Messages from their real addresses (0.3.0) | Pass | Pass |
+| Private catalog handed to F-Droid with its key, against a local server (0.3.0) | Not tested | Opens F-Droid. A real catalog wasn't loaded |
+| F-Droid 2.0.3 reads the preset repository list on first start (0.3.0) | Not tested | Pass |
 | Sign in, enroll, ring | Pass | Pass |
 | Disconnect and remove | Pass | Pass, with a PIN |
 | Entry in Android Settings | Not tested | Pass |
@@ -19,6 +22,8 @@ Emulators run AOSP system images, not LineageOS.
 | Signed release upgrade; downgrade and other signer refused | Pass | Not tested |
 | 200% bold text, tablet size (on-device tests) | Not tested | Pass |
 | Dark theme | QuikMenu only | Pass |
+
+**Recovery packages (0.3.0), in a VM with the real recovery programs:** upgrade from 0.2.2, second install and removal in TWRP on 17.1, OrangeFox on 21 and Lineage Recovery on 24. No real phone yet. 0.3.0 wasn't tested on Android 10.
 
 The on-device tests open every screen, recreate it, and check target sizes, control names and clipped text.
 

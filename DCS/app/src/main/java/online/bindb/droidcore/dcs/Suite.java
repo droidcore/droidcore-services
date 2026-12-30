@@ -23,13 +23,14 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The apps that belong to DroidCore but aren't part of the phone's system: F-Droid and Messages.
+ * The apps that belong to DroidCore but aren't part of the phone's system: F-Droid, Messages and Video.
  * Each download must carry its publisher's own signature. Android always asks before it installs one.
  */
 final class Suite {
     enum App {
         FDROID("org.fdroid.fdroid", R.string.app_fdroid, R.string.app_fdroid_summary, 24, "43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab"),
-        MESSAGES("com.droidcore.messagecore", R.string.app_messages, R.string.app_messages_summary, 29, UpdateTrust.APP_SIGNER);
+        MESSAGES("com.droidcore.messagecore", R.string.app_messages, R.string.app_messages_summary, 29, UpdateTrust.APP_SIGNER),
+        VIDEO("com.droidcore.corevid", R.string.app_video, R.string.app_video_summary, 29, UpdateTrust.APP_SIGNER);
 
         final String id, signer;
         final int name, summary, minSdk;
@@ -44,8 +45,6 @@ final class Suite {
     static final String INSTALLED = "online.bindb.droidcore.dcs.INSTALLED";
     private static final long MAX_APK = 80L * 1024 * 1024;
     private static final String FDROID_APK = "https://f-droid.org/F-Droid.apk";
-    private static final String MESSAGES = "https://github.com/droidcore/messagecore/releases/download/";
-    private static final String MESSAGES_LIST = "https://api.github.com/repos/droidcore/messagecore/releases?per_page=10";
     private Suite() {}
 
     static boolean fits(App app) { return Build.VERSION.SDK_INT >= app.minSdk; }
@@ -72,7 +71,7 @@ final class Suite {
         return UpdateClient.validHost(url) || "https".equals(url.getProtocol()) && url.getUserInfo() == null && (url.getPort() == -1 || url.getPort() == 443) && "f-droid.org".equals(url.getHost());
     }
     /** The newest official release with a file for one of these processors, or null. */
-    static String newestMessages(JSONArray releases, String[] abis) throws org.json.JSONException {
+    static String newest(JSONArray releases, String[] abis, String project, String file) throws org.json.JSONException {
         Pattern version = Pattern.compile("v(\\d{1,4})\\.(\\d{1,4})\\.(\\d{1,4})");
         long best = -1;
         String address = null;
@@ -86,19 +85,26 @@ final class Suite {
             if (value <= best) continue;
             search:
             for (String abi : abis) {
-                String wanted = "DroidCoreMessages-" + tag + "-" + abi + ".apk";
+                String wanted = file + "-" + tag + "-" + abi + ".apk";
                 for (int i = 0; i < assets.length(); i++) if (wanted.equals(assets.getJSONObject(i).optString("name"))) {
                     best = value;
-                    address = MESSAGES + tag + "/" + wanted;
+                    address = "https://github.com/droidcore/" + project + "/releases/download/" + tag + "/" + wanted;
                     break search;
                 }
             }
         }
         return address;
     }
+    private static String newest(Context c, String project, String file) throws Exception {
+        byte[] list;
+        // GitHub answers 404 for a project that isn't public yet.
+        try { list = UpdateClient.read("https://api.github.com/repos/droidcore/" + project + "/releases?per_page=10", 512 * 1024); }
+        catch (java.io.FileNotFoundException e) { return null; }
+        return newest(new JSONArray(new String(list, StandardCharsets.UTF_8)), Build.SUPPORTED_ABIS, project, file);
+    }
     /** Downloads and checks one app. No account, device or usage information is sent. */
     static File download(Context c, App app) throws Exception {
-        String address = app == App.FDROID ? FDROID_APK : newestMessages(new JSONArray(new String(UpdateClient.read(MESSAGES_LIST, 512 * 1024), StandardCharsets.UTF_8)), Build.SUPPORTED_ABIS);
+        String address = app == App.FDROID ? FDROID_APK : app == App.MESSAGES ? newest(c, "messagecore", "DroidCoreMessages") : newest(c, "corevid", "DroidCoreVideo");
         if (address == null) throw new IllegalArgumentException(c.getString(R.string.apps_no_file));
         File dir = new File(c.getCacheDir(), "suite");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("No cache folder");

@@ -146,6 +146,7 @@ abstract class SettingsPage extends Activity {
 
     boolean busy() { return kept.running > 0; }
     boolean failed() { return kept.error != null; }
+    String error() { return kept.error == null ? "" : kept.error; }
 
     void run(String tag, Job job) {
         if (busy() || kept.worker.isShutdown()) return;

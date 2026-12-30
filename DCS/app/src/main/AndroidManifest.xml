@@ -16,6 +16,7 @@
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="fdroidrepos" /></intent>
         <package android:name="org.fdroid.fdroid" />
         <package android:name="com.droidcore.messagecore" />
+        <package android:name="com.droidcore.corevid" />
         <package android:name="online.bindb.droidcore.quikmenu" />
     </queries>
     <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:label="DroidCore Services" android:icon="@drawable/ic_dcs" android:theme="@style/AppTheme" android:supportsRtl="true">

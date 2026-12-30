@@ -47,9 +47,9 @@ public class SuiteTest {
             .put(release("v3.0.0", true, "DroidCoreMessages-v3.0.0-arm64-v8a.apk"))
             .put(release("nightly", false, "DroidCoreMessages-nightly-arm64-v8a.apk"))
             .put(release("v2.0.0", false, "DroidCoreMessages-v1.0.0-arm64-v8a.apk"));
-        assertTrue(Suite.newestMessages(all, new String[]{"arm64-v8a", "armeabi-v7a"}).endsWith("/v0.10.0/DroidCoreMessages-v0.10.0-arm64-v8a.apk"));
-        assertTrue(Suite.newestMessages(all, new String[]{"armeabi-v7a"}).endsWith("/v0.9.0/DroidCoreMessages-v0.9.0-armeabi-v7a.apk"));
-        assertNull(Suite.newestMessages(all, new String[]{"riscv64"}));
+        assertTrue(Suite.newest(all, new String[]{"arm64-v8a", "armeabi-v7a"}, "messagecore", "DroidCoreMessages").endsWith("/v0.10.0/DroidCoreMessages-v0.10.0-arm64-v8a.apk"));
+        assertTrue(Suite.newest(all, new String[]{"armeabi-v7a"}, "messagecore", "DroidCoreMessages").endsWith("/v0.9.0/DroidCoreMessages-v0.9.0-armeabi-v7a.apk"));
+        assertNull(Suite.newest(all, new String[]{"riscv64"}, "messagecore", "DroidCoreMessages"));
     }
     @Test public void onlyKnownHosts() throws Exception {
         assertTrue(Suite.trustedHost(new URL("https://f-droid.org/F-Droid.apk")));

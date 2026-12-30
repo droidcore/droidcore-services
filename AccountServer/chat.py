@@ -5,7 +5,9 @@ public keys and holds encrypted events until the receiving phone confirms them.
 It can see who writes to whom and when, never what. It must not try to parse,
 log or keep event contents.
 """
+import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -456,6 +458,26 @@ def init_chat(app, db_file, conn, authenticate, take):
             events.append({'id': r['id'], 'sender': user_name(r['sender']), 'device': r['sender_device'], 'type': r['type'],
                            'time': r['created'], 'content': json.loads(r['content'])})
         return jsonify(events=events, more=more, now=now, **counts(db, me['digest']))
+
+    # --- Relay for video calls that can't connect directly.
+
+    @app.post('/v1/chat/relay')
+    def chat_relay():
+        """A TURN sign-in for one hour. The relay only sees encrypted media."""
+        me = phone()
+        if not me:
+            return fail(*signed_out)
+        if body(()) is None:
+            return fail('Invalid request.')
+        url, secret = os.environ.get('DROIDCORE_TURN_URL', ''), os.environ.get('DROIDCORE_TURN_SECRET', '')
+        if not url or len(secret) < 32:
+            return fail('There is no relay.', 404)
+        if not take('chat-relay:' + me['account_id'], 60, 3600):
+            return fail('Try again later.', 429)
+        # A random name, so the relay's own logs don't say who is calling.
+        name = '%d:%s' % (time.time() + 3600, secrets.token_hex(8))
+        password = base64.b64encode(hmac.new(secret.encode(), name.encode(), hashlib.sha1).digest()).decode()
+        return jsonify(urls=url.split(','), username=name, credential=password)
 
     # --- Encrypted photos. The key travels inside the encrypted message.
 

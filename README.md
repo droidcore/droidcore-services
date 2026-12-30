@@ -2,7 +2,7 @@
 
 <img src="Branding/repo-header.svg" alt="DroidCore Services" width="100%">
 
-[![Version](https://img.shields.io/badge/DroidCore-0.2.1-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/DroidCore-0.3.0-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](CHANGELOG.md)
 [![LineageOS target](https://img.shields.io/badge/LineageOS-17.1--24-167c52?style=for-the-badge&logo=lineageos&logoColor=white&labelColor=13251d)](TEST_MATRIX.md)
 [![Status](https://img.shields.io/badge/status-private%20beta-e4a853?style=for-the-badge&labelColor=13251d)](TEST_MATRIX.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3DDC84?style=for-the-badge&labelColor=13251d)](LICENSE)
@@ -25,7 +25,7 @@ DroidCore is an add-on for LineageOS phones. It is not a ROM and does not replac
 - **Store.** A public F-Droid repository with DroidCore itself, no account needed. Accounts with an assigned catalog can also create one revocable ticket for a private repository. F-Droid does the installing.
 - **Corefind.** Ring or lock your own phone from the website and show a message on its lock screen. Turning it on needs a one-time code and your password, and a notification stays visible while it is on.
 - **Updates.** Checks for signed releases when you ask, or daily if you allow it. Android always asks before installing.
-- **QuikMenu.** A separate small app with shortcuts and an installation plan. It installs nothing.
+- **Get your apps.** Setup can download F-Droid, [Messages](https://github.com/droidcore/messagecore) and Video. It checks their signatures, and Android asks before installing each one.
 
 Corefind does not track location, collect serial numbers, wipe the phone, change the screen lock or resist a factory reset. It works only while the phone is on, connected and allowed to run in the background.
 
@@ -35,7 +35,7 @@ Corefind does not track location, collect serial numbers, wipe the phone, change
 | --- | --- |
 | [DCS](DCS/) | The Android app: Settings pages, account, Store, Corefind, updates |
 | [AccountServer](AccountServer/) | The account API and website |
-| [QuikMenu](QuikMenu/) | Companion app |
+| [QuikMenu](QuikMenu/) | Retired companion app, no longer installed |
 | [GenericAddon](GenericAddon/) | Recovery, Magisk and ROM packages for the public channel |
 | [LineageAddon](LineageAddon/) | Private beta installer, limited to listed devices |
 

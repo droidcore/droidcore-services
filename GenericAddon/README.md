@@ -1,6 +1,6 @@
 # DroidCore recovery and ROM packages
 
-For LineageOS 17.1 to 24 (Android 10 to 17). They contain DroidCore Services and QuikMenu, and no device-specific code.
+For LineageOS 17.1 to 24 (Android 10 to 17). They contain DroidCore Services and a repository list for F-Droid, and no device-specific code. Installing removes the QuikMenu that packages up to 0.2.2 added.
 
 These are **preview packages**. They were tested with the real programs of TWRP, OrangeFox and Lineage Recovery on copies of real LineageOS 17.1 and 24 system images, but not flashed on a phone. Keep a backup and a way to reinstall your ROM.
 

@@ -17,7 +17,6 @@ PDB was retired on 2026-12-30. `LineageAddon/build.sh` without an option builds 
 3. Build:
 
        (cd DCS && ./gradlew :app:packageRelease)
-       (cd QuikMenu && ./gradlew :app:packageRelease)
        cd GenericAddon
        export RELEASE_KEYS=/private/path/to/keys
        export ANDROID_HOST_OUT=/path/to/android/out/host/linux-x86
@@ -25,7 +24,7 @@ PDB was retired on 2026-12-30. `LineageAddon/build.sh` without an option builds 
 
 `PREVIOUS_GENERIC_ZIPS` lists every **published** installer, separated by colons. The recovery package upgrades only from the exact APKs inside them.
 
-To repackage apps that are already published, set `SIGNED_APKS` to a folder with `DroidCoreServices.apk` and `DroidCoreQuikMenu.apk`. They are used byte for byte.
+To repackage apps that are already published, set `SIGNED_APKS` to a folder with `DroidCoreServices.apk`. It is used byte for byte.
 
 ## Verify
 

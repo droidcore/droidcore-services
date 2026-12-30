@@ -90,6 +90,7 @@ Used by [DroidCore Messages](https://github.com/droidcore/messagecore). Contents
 | `POST /v1/chat/block` | `user`, `blocked` | Chat token |
 | `POST /v1/chat/send` | `id`, `type`, `messages`, `ttl`? | Chat token. Repeating an `id` sends once |
 | `POST /v1/chat/sync` | `ack` | Chat token. Deletes events up to `ack`, returns the next ones |
+| `POST /v1/chat/relay` | none | Chat token. A TURN sign-in for one hour, for video calls that can't connect directly. 404 when `DROIDCORE_TURN_URL` and `DROIDCORE_TURN_SECRET` aren't set |
 | `POST /v1/chat/files` | Encrypted file, `application/octet-stream` | Chat token. At most 12 MiB |
 | `GET /v1/chat/files/<file>` | | Chat token |
 

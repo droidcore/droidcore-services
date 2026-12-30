@@ -42,6 +42,7 @@ final class UpdateClient {
             HttpsURLConnection con=(HttpsURLConnection)url.openConnection();con.setInstanceFollowRedirects(false);con.setConnectTimeout(12000);con.setReadTimeout(20000);con.setRequestProperty("User-Agent","DroidCore-Update/1");
             try {
                 int status=con.getResponseCode();if(status>=300&&status<400){String location=con.getHeaderField("Location");if(location==null)throw new IOException("Missing redirect");url=new URL(url,location);continue;}
+                if(status==404)throw new java.io.FileNotFoundException();
                 if(status!=200)throw new IOException("Update server returned HTTP "+status);
                 long length=con.getContentLengthLong();if(length>max)throw new IOException("Update exceeds limit");
                 try(InputStream in=con.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){

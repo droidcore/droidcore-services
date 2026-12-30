@@ -19,6 +19,8 @@ public final class AppsActivity extends SettingsPage {
         final ArrayDeque<Suite.App> queue = new ArrayDeque<>();
         Suite.App current;
         boolean installing;
+        /** Said at the end, so one app never holds up the others. */
+        String problem;
     }
     private Model m() { return model(Model::new); }
 
@@ -71,6 +73,7 @@ public final class AppsActivity extends SettingsPage {
         }
         Model m = m();
         m.queue.clear();
+        m.problem = null;
         m.queue.addAll(missing(this));
         next();
     }
@@ -80,14 +83,25 @@ public final class AppsActivity extends SettingsPage {
         m.current = m.queue.poll();
         Suite.App app = m.current;
         if (app != null) run("app", () -> {
-            Suite.install(getApplicationContext(), app, Suite.download(getApplicationContext(), app));
+            try {
+                Suite.install(getApplicationContext(), app, Suite.download(getApplicationContext(), app));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(getString(app.name) + ": " + e.getMessage());
+            }
             return () -> m.installing = true;
         });
         render();
+        if (app == null && m.problem != null) showError(m.problem);
     }
     @Override protected void onDone(String tag, boolean ok) {
         if (ok || m().current == null) return;
-        stop();
+        // Without a connection the other apps fail too. Anything else concerns only this one.
+        if (error().equals(getString(R.string.error_unreachable))) stop();
+        else skip(error());
+    }
+    private void skip(String problem) {
+        m().problem = problem;
+        next();
     }
     private void stop() {
         Model m = m();
@@ -104,8 +118,9 @@ public final class AppsActivity extends SettingsPage {
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             next();
         } else {
-            stop();
-            if (status != PackageInstaller.STATUS_FAILURE_ABORTED) showError(getString(status == PackageInstaller.STATUS_FAILURE_STORAGE ? R.string.apps_no_space : R.string.apps_failed));
+            Suite.App app = m().current;
+            if (status == PackageInstaller.STATUS_FAILURE_ABORTED || app == null) stop();
+            else skip(getString(app.name) + ": " + getString(status == PackageInstaller.STATUS_FAILURE_STORAGE ? R.string.apps_no_space : R.string.apps_failed));
         }
     }
 }

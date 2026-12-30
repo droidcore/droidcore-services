@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+- **Get your apps.** Setup downloads F-Droid, DroidCore Messages and DroidCore Video, checks who signed them and hands them to Android, which asks before it installs each one.
+- **F-Droid comes prepared.** The recovery, systemless and ROM packages add the DroidCore Base repository to F-Droid's first start. A list that belongs to the phone's own build stays as it is.
+- **Connect my app catalog.** After you accept the terms, setup opens F-Droid with your private repository and key filled in. The key goes only to the real F-Droid.
+- **DroidCore Developer Settings.** Hold *About DroidCore Services* for five seconds. They offer a public repository with early versions of DroidCore's own apps.
+- DroidCore Messages can use the account on the phone, so no second sign-in is needed. Only apps with DroidCore's signature can ask, and the account session stays in DroidCore Services.
+- Account server: a public developer repository, and a one-hour relay sign-in for video calls.
+
+### Changed
+- **QuikMenu is no longer installed.** Installing 0.3.0 removes the copy that earlier packages added.
+
 ## 0.2.2
 
 ### Added

@@ -370,7 +370,7 @@
     <!-- Apps -->
     <string name="apps_title">DroidCore apps</string>
     <string name="apps_text">DroidCore downloads these apps, checks their signatures and hands them to Android. Android asks before it installs each one.</string>
-    <string name="apps_hint">F-Droid comes from f-droid.org and Messages from GitHub. Use Wi‑Fi if your data is limited.</string>
+    <string name="apps_hint">F-Droid comes from f-droid.org, the others from GitHub. Use Wi‑Fi if your data is limited.</string>
     <string name="apps_get">Download and install</string>
     <string name="apps_downloading">Downloading…</string>
     <string name="apps_installing">Waiting for Android to install it</string>
@@ -386,9 +386,11 @@
     <string name="app_fdroid_summary">App store for free and open source apps</string>
     <string name="app_messages">DroidCore Messages</string>
     <string name="app_messages_summary">SMS, MMS and encrypted chat</string>
+    <string name="app_video">DroidCore Video</string>
+    <string name="app_video_summary">Video calls between DroidCore users</string>
     <string name="setup_apps">Get your apps</string>
-    <string name="setup_apps_text">Install F-Droid and Messages. F-Droid then keeps your apps up to date.</string>
-    <string name="setup_apps_choice">F-Droid and Messages</string>
+    <string name="setup_apps_text">Install F-Droid, Messages and Video. F-Droid then keeps your apps up to date.</string>
+    <string name="setup_apps_choice">F-Droid, Messages and Video</string>
     <string name="setup_repository">Connect my app catalog</string>
     <string name="setup_repository_text">Adds your private DroidCore repository to F-Droid with your own key</string>
     <string name="store_add_private">Add my catalog to F-Droid</string>
