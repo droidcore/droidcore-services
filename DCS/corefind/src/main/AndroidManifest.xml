@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <queries>
+        <intent><action android:name="com.android.phone.EmergencyDialer.DIAL" /></intent>
+    </queries>
+    <application>
+        <!-- directBootAware: the message must also show after a restart, before the first unlock. -->
+        <activity android:name=".LostScreenActivity" android:exported="false" android:directBootAware="true" android:launchMode="singleInstance"
+            android:taskAffinity="" android:excludeFromRecents="true" android:theme="@style/LostScreen" android:label="@string/lost_screen_title" />
+        <receiver android:name=".LostScreenBoot" android:exported="false" android:directBootAware="true">
+            <intent-filter><action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

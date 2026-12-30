@@ -1,10 +1,12 @@
 <resources>
-    <color name="dc_bg">#FBFDF8</color>
-    <color name="dc_surface">#EFF2EC</color>
-    <color name="dc_field">#EFF2EC</color>
+    <color name="dc_bg">#EFF2EC</color>
+    <color name="dc_surface">#FBFDF8</color>
+    <color name="dc_field">#DFE4DC</color>
     <color name="dc_text">#191D1A</color>
     <color name="dc_secondary">#414942</color>
     <color name="dc_primary">#176C3E</color>
     <color name="dc_on_primary">#FFFFFF</color>
     <color name="dc_error">#BA1A1A</color>
+    <color name="dc_container">#B0F1C3</color>
+    <color name="dc_on_container">#00391B</color>
 </resources>

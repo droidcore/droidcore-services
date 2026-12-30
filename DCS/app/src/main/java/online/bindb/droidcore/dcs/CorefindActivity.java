@@ -5,6 +5,8 @@ import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import com.droidcore.corefind.lockedscreen.LostScreen;
+import android.net.Uri;
 import android.provider.Settings;
 
 /** Find-my-phone status and controls for this phone. */
@@ -34,6 +36,8 @@ public final class CorefindActivity extends SettingsPage {
         else row(R.string.corefind_ring, getString(R.string.corefind_ring_blocked), this::notifications);
         int lock = !CorefindStore.admin(this) ? R.string.corefind_lock_off : CorefindStore.secure(this) ? R.string.corefind_lock_on : R.string.corefind_lock_no_pin;
         row(R.string.corefind_lock, getString(lock), this::changeLock);
+        if (!LostScreen.allowed(this)) row(R.string.corefind_screen_off, getString(R.string.corefind_screen_off_summary),
+            () -> open(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()))));
         category(R.string.corefind_device);
         info(CorefindStore.phoneName(), getString(R.string.android_version, Build.VERSION.RELEASE));
         paragraph(R.string.corefind_device_hint);

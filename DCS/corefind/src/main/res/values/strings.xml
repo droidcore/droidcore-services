@@ -1,0 +1,10 @@
+<resources>
+    <string name="lost_screen_title">This phone is lost</string>
+    <string name="lost_screen_help">If you found it, please help it get back to its owner.</string>
+    <string name="lost_screen_message">Message from the owner</string>
+    <string name="lost_screen_no_message">Tap to see how to help.</string>
+    <string name="lost_screen_emergency">Emergency call</string>
+    <string name="lost_screen_owner">This is my phone</string>
+    <string name="lost_screen_channel">Lost mode</string>
+    <string name="lost_screen_channel_text">Shows your message on the lock screen while this phone is lost</string>
+</resources>

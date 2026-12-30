@@ -9,8 +9,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 /**
- * Five optional steps inside DroidCore. It never replaces Android's Setup Wizard
- * and never turns anything on by itself.
+ * Five optional steps inside DroidCore, or four inside LineageOS's Setup Wizard.
+ * It never turns anything on by itself.
  */
 public final class SetupActivity extends SettingsPage {
     private static final int LAST = 4;
@@ -26,10 +26,15 @@ public final class SetupActivity extends SettingsPage {
         return true;
     }
 
+    /** Part of LineageOS's Setup Wizard. The Store and Corefind wait, because the screen lock comes later there. */
+    private boolean wizard;
+
     @Override protected void onCreate(Bundle state) {
         if (state != null) step = state.getInt("step");
+        wizard = LineageSetup.ACTION.equals(getIntent().getAction());
         super.onCreate(state);
         name();
+        if (wizard && !LineageSetup.running(this)) { setResult(RESULT_OK); finish(); }
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
@@ -44,7 +49,7 @@ public final class SetupActivity extends SettingsPage {
         render();
     }
     @Override void goBack() {
-        if (step > 0) go(step - 1);
+        if (step > 0) go(step == LAST && wizard ? 2 : step - 1);
         else finish();
     }
     @SuppressWarnings("deprecation")
@@ -53,7 +58,7 @@ public final class SetupActivity extends SettingsPage {
     @Override protected void build() {
         AccountStore account = new AccountStore(this);
         CorefindStore device = new CorefindStore(this);
-        paragraph(getString(R.string.setup_step, step + 1, LAST + 1));
+        paragraph(wizard ? getString(R.string.setup_step, step == LAST ? LAST : step + 1, LAST) : getString(R.string.setup_step, step + 1, LAST + 1));
         switch (step) {
             case 0:
                 ImageView logo = new ImageView(this);
@@ -77,11 +82,11 @@ public final class SetupActivity extends SettingsPage {
             case 2:
                 if (account.active()) {
                     info(account.name(), "@" + account.username());
-                    primary(R.string.next, () -> go(3));
+                    primary(R.string.next, () -> go(afterAccount()));
                 } else {
                     paragraph(R.string.setup_sign_in_text);
                     primary(R.string.setup_sign_in, () -> openForResult(new Intent(this, AccountActivity.class).putExtra(AccountActivity.FROM_SETUP, true), 501));
-                    secondary(R.string.setup_skip, () -> go(3));
+                    secondary(R.string.setup_skip, () -> go(afterAccount()));
                 }
                 break;
             case 3:
@@ -93,16 +98,18 @@ public final class SetupActivity extends SettingsPage {
             default:
                 info(R.string.account_title, account.active() ? "@" + account.username() : getString(R.string.not_signed_in));
                 info(R.string.corefind_title, getString(device.active() ? R.string.on : R.string.off));
-                paragraph(R.string.setup_finished_text);
-                primary(R.string.setup_open, this::complete);
+                paragraph(wizard ? R.string.setup_wizard_finished : R.string.setup_finished_text);
+                primary(wizard ? R.string.setup_continue : R.string.setup_open, this::complete);
         }
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 501 && result == RESULT_OK) { step = 3; name(); }
+        if (request == 501 && result == RESULT_OK) { step = afterAccount(); name(); }
     }
+    private int afterAccount() { return wizard ? LAST : 3; }
     private void complete() {
         prefs(this).edit().putBoolean("completed", true).apply();
+        setResult(RESULT_OK);
         finish();
     }
 }

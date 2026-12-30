@@ -6,8 +6,10 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
@@ -18,6 +20,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import com.droidcore.corefind.lockedscreen.LostScreen;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -29,7 +32,7 @@ import org.json.JSONObject;
 /** Asks for ring and lock commands while Corefind is on, always with a visible notification. */
 public final class CorefindService extends Service {
     private static final String CHANNEL = "corefind_device";
-    private static final int ID = 4301, LOST_ID = 4302;
+    private static final int ID = 4301;
     private static final String STOP = "online.bindb.droidcore.dcs.STOP_RING";
     private static final int RING_MS = 30000;
 
@@ -46,6 +49,10 @@ public final class CorefindService extends Service {
     private Ringtone ring;
     private int volume = -1;
     private String lostShown;
+    private boolean watchingScreen;
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent intent) { LostScreen.onScreenOff(c); }
+    };
 
     /** Start only when the owner turned Corefind on and its notification can be seen. */
     static void start(Context c) {
@@ -76,6 +83,8 @@ public final class CorefindService extends Service {
             worker = Executors.newSingleThreadScheduledExecutor();
             pollIn(0);
             watchNetwork();
+            registerReceiver(screen, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+            watchingScreen = true;
         }
         return START_STICKY;
     }
@@ -85,7 +94,7 @@ public final class CorefindService extends Service {
         if (worker != null) worker.shutdownNow();
         main.removeCallbacksAndMessages(null);
         stopRing();
-        getSystemService(NotificationManager.class).cancel(LOST_ID);
+        if (watchingScreen) unregisterReceiver(screen);
         stopForeground(true);
         super.onDestroy();
     }
@@ -203,9 +212,8 @@ public final class CorefindService extends Service {
 
     private void refresh() {
         if (!running) return;
-        NotificationManager manager = getSystemService(NotificationManager.class);
-        manager.notify(ID, notification());
-        showLost(manager);
+        getSystemService(NotificationManager.class).notify(ID, notification());
+        showLost();
     }
     private Notification.Builder builder(String channel, int name, int description, int importance) {
         if (Build.VERSION.SDK_INT < 26) return new Notification.Builder(this).setSmallIcon(R.drawable.ic_device);
@@ -229,18 +237,13 @@ public final class CorefindService extends Service {
         }
         return b.build();
     }
-    /** For whoever finds the phone. Android hides silent notifications on the lock screen, so this has its own channel. */
-    private void showLost(NotificationManager manager) {
+    /** For whoever finds the phone. The page itself belongs to the corefind module. */
+    private void showLost() {
         JSONObject lost = store.lost();
         String shown = lost == null ? null : lost.optString("command_id");
         if (Objects.equals(shown, lostShown)) return;
         lostShown = shown;
-        manager.cancel(LOST_ID);
-        if (lost == null) return;
-        String contact = lost.optString("contact");
-        String text = contact.isEmpty() || contact.length() > 320 ? getString(R.string.notification_lost_text) : contact;
-        manager.notify(LOST_ID, builder("corefind_lost", R.string.notification_lost_channel, R.string.notification_lost_channel_text, NotificationManager.IMPORTANCE_HIGH)
-            .setContentTitle(getString(R.string.notification_lost)).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
-            .setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(open(2, LostModeActivity.class)).setOngoing(true).build());
+        if (lost == null) LostScreen.clear(this);
+        else LostScreen.show(this, shown, lost.optString("contact"));
     }
 }

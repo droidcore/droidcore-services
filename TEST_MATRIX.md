@@ -1,6 +1,6 @@
 # Test matrix
 
-Version 0.2.0, last updated 2026-12-30. "Not tested" means exactly that.
+Version 0.2.1, last updated 2026-12-30. "Not tested" means exactly that.
 
 ## Android
 
@@ -22,7 +22,13 @@ Emulators run AOSP system images, not LineageOS.
 
 The on-device tests open every screen, recreate it, and check target sizes, control names and clipped text.
 
-**Not tested for 0.2.0:** Android 7–10, 12–15 and 17; any physical phone; any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; restart after boot; the update flow against a published release.
+**Lost mode page (0.2.1), Android 11 and 16, against a local server:** appears by itself over a PIN lock. On Android 11 it also returned after unlock and relock, opened the emergency dialer, asked for the PIN and ended from the phone. On Android 16 it showed after a restart, before the first unlock.
+
+**Setup Wizard step (0.2.1), Android 11 and 16:** offered only during setup, can be skipped, returns the results the wizard expects. The source of the LineageOS wizard was read (20, 22.2, 23), but the real wizard was not run.
+
+**Signed upgrade 0.2.0 to 0.2.1:** pass on Android 11 and 16, downgrade refused.
+
+**Not tested:** Android 7–10, 12–15 and 17; any physical phone; any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; the update flow against a published release.
 
 ## Server and website
 
@@ -38,7 +44,7 @@ Firefox and Safari were not tested.
 
 ## Packages
 
-40 simulated recovery cases pass, including refusal of unknown layouts, foreign files and failed writes. The 0.2.0 packages have not been flashed to any device.
+40 simulated recovery cases pass, including refusal of unknown layouts, foreign files and failed writes. The 0.2.1 packages have not been flashed to any device.
 
 ## Measurements
 

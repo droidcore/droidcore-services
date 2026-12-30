@@ -18,6 +18,8 @@ Use private vulnerability reporting on GitHub if it is available, and never post
 **Phone**
 - The session and the Corefind credential are encrypted with Android Keystore keys and excluded from backup and phone-to-phone transfer.
 - HTTPS only. Debug builds allow plain HTTP only when built with `-PstagingApi`, and only to the emulator host.
+- The owner's lost mode message is stored so that it can be read before the first unlock after a restart. It is meant for strangers to see, so nothing else is kept there.
+- The Setup Wizard step is switched on only while Android reports that the phone is not set up yet, and it holds no privileges.
 - Turning protection off, ending lost mode and disconnecting the phone ask for the phone's own screen lock when one is set.
 - Corefind uses Device Admin only to lock the screen. The owner can switch it off in Android at any time.
 

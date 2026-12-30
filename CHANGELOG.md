@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+### Added
+- **Lost mode page.** The owner's message now covers the lock screen by itself, also after a restart and before the first unlock. Emergency calls and the phone's own PIN keep working.
+- **LineageOS setup.** DroidCore appears as an optional step while a new phone is being set up. It stays out if the phone's own build uses that step.
+
+### Changed
+- DroidCore Settings uses the Material 3 Expressive style on every Android version.
+- The website keeps working behind an older origin proxy.
+
 ## 0.2.0
 
 ### Added

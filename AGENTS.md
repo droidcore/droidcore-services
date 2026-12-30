@@ -8,7 +8,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, and [DESIGN.md](DESIGN.md) before
 - Keep application IDs, signing identities, storage names and Keystore aliases. Installed phones depend on them.
 - Ask the owner before you push, publish, deploy or flash. Never touch a connected phone without permission: name the target with `adb -s`.
 - Show only real state. No placeholder controls, invented data or claims about untested devices.
-- Corefind must stay visible and removable. No overlays, hidden persistence, root, location tracking or reset protection.
+- Corefind must stay visible and removable. The lost page is a normal activity over the lock screen that Back closes. No overlays, hidden persistence, root, location tracking or reset protection.
 - Tests use invented accounts on a local server, never production.
 
 ## Conventions

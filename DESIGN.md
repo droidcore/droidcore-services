@@ -1,12 +1,12 @@
 # DroidCore design system
 
-DroidCore lives inside Android Settings, so it should look like the Settings app on the same device. Android's own conventions win over any external design guidance.
+DroidCore lives inside Android Settings, so it should feel like part of the phone. Since 0.2.1 it uses Material 3 Expressive on every Android version, drawn with platform views and the phone's own font and wallpaper colors.
 
 Measurements come from AOSP `SettingsLib` (`SettingsTheme` and `CollapsingToolbarBaseActivity`, lineage-24.0). No AOSP code or artwork is copied.
 
 ## Principles
 
-1. **Match the platform version.** Flat rows through Android 15, grouped surfaces from Android 16, because that is what Settings does.
+1. **One expressive style.** Grouped rounded surfaces, tinted icon circles and large pill buttons, as in Settings on Android 16.
 2. **Show real state.** A summary reports what the phone or server last confirmed. If something is unknown, say so.
 3. **One decision at a time.** Sensitive actions get their own screen or a confirmation that names the consequence.
 4. **Plain words.** Say "Sign out this device", not "Revoke session". No server addresses or protocol names in ordinary flows, except the repository details a person has to copy.
@@ -17,8 +17,10 @@ Components use roles, never literal colors.
 
 | Role | Android 7–11 light / dark | Android 12–13 | Android 14+ |
 | --- | --- | --- | --- |
-| `dc_bg` page | `#FBFDF8` / `#101411` | `system_neutral1_10` / `900` | `system_surface_*`, or `system_surface_container_low_*` on 16+ |
-| `dc_surface` grouped rows, fields | `#EFF2EC` / `#1C211D` | `system_neutral2_50` / `800` | `system_surface_container_*`, or `system_surface_bright_*` on 16+ |
+| `dc_bg` page | `#EFF2EC` / `#101411` | `system_neutral2_50` / `neutral1_900` | `system_surface_container_low_*` |
+| `dc_surface` grouped rows | `#FBFDF8` / `#1C211D` | `system_neutral1_0` / `neutral2_800` | `system_surface_bright_*` |
+| `dc_field` fields | `#DFE4DC` / `#2B302B` | `system_neutral2_100` / `700` | `system_surface_container_highest_*` |
+| `dc_container` icon circles | `#B0F1C3` / `#0B522C` | `system_accent1_100` / `700` | `system_primary_container_*` |
 | `dc_text` | `#191D1A` / `#E1E3DE` | `system_neutral1_900` / `100` | `system_on_surface_*` |
 | `dc_secondary` | `#414942` / `#C1C9C0` | `system_neutral2_700` / `200` | `system_on_surface_variant_*` |
 | `dc_primary` | `#176C3E` / `#86DFA4` | `system_accent1_600` / `200` | `system_primary_*` |
@@ -34,12 +36,12 @@ Platform font only.
 
 | Use | Size |
 | --- | --- |
-| Page title, expanded | 36sp |
+| Page title, expanded | 36sp medium |
 | Page title, collapsed | 20sp |
-| Row title | 20sp on Android 12 and later, 16sp before |
+| Row title | 18sp |
 | Row summary, body | 14sp |
 | Category label | 14sp, primary color |
-| Button | 14sp medium |
+| Button | 14sp medium, primary 16sp |
 
 All text uses `sp`, wraps, and has no fixed height.
 
@@ -47,16 +49,16 @@ All text uses `sp`, wraps, and has no fixed height.
 
 | Token | Value |
 | --- | --- |
-| Row inset | 24dp, or 16dp before Android 12 and inside Android 16 groups |
-| Row icon | 24dp in a 40dp column |
+| Row inset | 16dp inside groups, 24dp for text (16dp before Android 12) |
+| Row icon | 24dp in a 40dp tinted circle |
 | Row minimum height | 72dp with a summary, 56dp without |
 | Touch target | at least 48dp |
 | Content width | at most 720dp, centered on large screens |
-| Group corners (Android 16+) | 20dp outside, 4dp between rows, 2dp gap |
-| Field corners | 4dp |
+| Group corners | 20dp outside, 4dp between rows, 2dp gap |
+| Field corners | 16dp |
 | Button shape | full pill |
 
-No shadows, gradients, or cards inside cards. A row is not a card: before Android 16 it has no background, and from 16 it is one segment of its group.
+No shadows, gradients, or cards inside cards. A row is one segment of its group, not a card of its own.
 
 ## Android components
 
@@ -97,7 +99,8 @@ DroidCore Settings
 
 - The entry is a Settings tile. DroidCore has no launcher icon.
 - Signed out, the first item is sign-in. Store still shows the public repository.
-- Setup has five steps, can be skipped at any step, and stays available from DroidCore Settings. It never replaces Android's Setup Wizard.
+- Setup has five steps, can be skipped at any step, and stays available from DroidCore Settings. On a new LineageOS phone it is also a step in the Setup Wizard, with four pages, because the screen lock and Corefind come later.
+- The lost mode page is the one full-screen design: a scalloped shape, one headline, the owner's message and two large buttons. Back always leads to the normal lock screen.
 
 ## Website
 

@@ -2,7 +2,7 @@
 
 <img src="Branding/repo-header.svg" alt="DroidCore Services" width="100%">
 
-[![Version](https://img.shields.io/badge/DroidCore-0.2.0-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/DroidCore-0.2.1-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=13251d)](CHANGELOG.md)
 [![LineageOS target](https://img.shields.io/badge/LineageOS-18--24-167c52?style=for-the-badge&logo=lineageos&logoColor=white&labelColor=13251d)](TEST_MATRIX.md)
 [![Status](https://img.shields.io/badge/status-private%20beta-e4a853?style=for-the-badge&labelColor=13251d)](TEST_MATRIX.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3DDC84?style=for-the-badge&labelColor=13251d)](LICENSE)
@@ -17,7 +17,7 @@ DroidCore is an add-on for LineageOS phones. It is not a ROM and does not replac
 
 | Android 16 | Dark | Corefind | Android 11 |
 | --- | --- | --- | --- |
-| <img src="Branding/screenshots/settings-light.png" alt="DroidCore Settings on Android 16" width="200"> | <img src="Branding/screenshots/settings-dark.png" alt="DroidCore Settings in dark theme" width="200"> | <img src="Branding/screenshots/corefind.png" alt="Corefind status" width="200"> | <img src="Branding/screenshots/settings-android11.png" alt="DroidCore Settings on Android 11" width="200"> |
+| <img src="Branding/screenshots/settings-light.png" alt="DroidCore Settings on Android 16" width="200"> | <img src="Branding/screenshots/settings-dark.png" alt="DroidCore Settings in dark theme" width="200"> | <img src="Branding/screenshots/lost-screen.png" alt="Lost mode over the lock screen" width="200"> | <img src="Branding/screenshots/settings-android11.png" alt="DroidCore Settings on Android 11" width="200"> |
 
 ## What it does
 
@@ -41,7 +41,7 @@ Corefind does not track location, collect serial numbers, wipe the phone, change
 
 ## Install
 
-Get packages from [GitHub Releases](https://github.com/droidcore/droidcore-services/releases). **0.2.0 is not published yet.** Read [GenericAddon/README.md](GenericAddon/README.md) first, and always run the preflight package before the installer. The preflight only reads and reports.
+Get packages from [GitHub Releases](https://github.com/droidcore/droidcore-services/releases). Read [GenericAddon/README.md](GenericAddon/README.md) first, and always run the preflight package before the installer. The preflight only reads and reports.
 
 To receive DroidCore updates in F-Droid, add `https://bindb.online/droidcore-account/repo/base/repo` and compare the fingerprint in [GenericAddon/README.md](GenericAddon/README.md).
 

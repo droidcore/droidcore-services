@@ -1,4 +1,4 @@
-# DroidCore Services 0.2.0
+# DroidCore Services 0.2.1
 
 The Android app behind DroidCore Settings. It has no launcher icon. The entry in Android Settings appears only when the app is installed as a system app, and its position depends on the ROM.
 
@@ -21,7 +21,7 @@ Debug builds use the production server. For a local server, add `-PstagingApi=ht
 
 Turning it on takes an activation code from the website, the account password and permission to show notifications. Remote lock is a separate choice that uses Android's Device Admin for the screen lock only. While Corefind is on, a notification stays visible. The owner can turn it off on the phone without a connection.
 
-Lost mode locks the phone with its own screen lock and shows the owner's message. It never replaces or bypasses the lock screen.
+Lost mode locks the phone with its own screen lock. The `:corefind` module (`com.droidcore.corefind.lockedscreen`) shows the owner's message over it. It never replaces or bypasses the lock screen: Back leads to the normal lock screen, emergency calls work and the PIN opens the phone.
 
 ## Updates
 

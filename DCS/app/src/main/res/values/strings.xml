@@ -232,6 +232,8 @@
     <string name="admin_label">DroidCore remote lock</string>
     <string name="corefind_lost_on">Lost mode is on</string>
     <string name="corefind_lost_summary">See the message and how to end it</string>
+    <string name="corefind_screen_off">Lost screen is not allowed</string>
+    <string name="corefind_screen_off_summary">Let DroidCore show your message over the lock screen. Otherwise it’s only a notification.</string>
     <string name="lost_title">This phone is lost</string>
     <string name="lost_text">Its owner locked it with DroidCore. If you found it, please contact them.</string>
     <string name="lost_contact">Message from the owner</string>
@@ -248,10 +250,6 @@
     <string name="notification_text">Your account can ring this phone, and lock it if allowed.</string>
     <string name="notification_ringing">Corefind is ringing</string>
     <string name="notification_stop">Stop</string>
-    <string name="notification_lost">This phone is lost</string>
-    <string name="notification_lost_channel">Lost mode</string>
-    <string name="notification_lost_channel_text">Shows your message on the lock screen while this phone is lost</string>
-    <string name="notification_lost_text">Tap to see how to help.</string>
 
     <!-- Privacy -->
     <string name="privacy_title">Privacy &amp; permissions</string>
@@ -363,5 +361,7 @@
     <string name="setup_needs_account">Needs an account</string>
     <string name="setup_finished">You’re all set</string>
     <string name="setup_finished_text">Find all of this under DroidCore Settings in your phone’s Settings.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_wizard_finished">You can add the Store and Corefind later under DroidCore Settings in your phone’s Settings.</string>
     <string name="setup_open">Open DroidCore Settings</string>
 </resources>

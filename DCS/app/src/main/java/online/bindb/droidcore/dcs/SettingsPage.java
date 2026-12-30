@@ -78,7 +78,6 @@ abstract class SettingsPage extends Activity {
 
     private static final int CONFIRM_OWNER = 432;
     private static final int MAX_WIDTH = 720;
-    private static final boolean GROUPED = Build.VERSION.SDK_INT >= 36;
 
     private Retained kept;
     private String pendingOwner;
@@ -227,7 +226,8 @@ abstract class SettingsPage extends Activity {
         shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         heading = text(getTitle(), 36, R.color.dc_text);
-        heading.setPadding(edge(), dp(GROUPED ? 24 : 40), edge(), dp(16));
+        heading.setPadding(edge(), dp(24), edge(), dp(16));
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         markHeading(heading);
         body.addView(heading);
         if (kept.error != null) banner(kept.error, true);
@@ -332,9 +332,14 @@ abstract class SettingsPage extends Activity {
         if (icon != 0) {
             ImageView image = new ImageView(this);
             image.setImageResource(icon);
-            image.setImageTintList(ColorStateList.valueOf(getColor(R.color.dc_secondary)));
+            image.setImageTintList(ColorStateList.valueOf(getColor(R.color.dc_on_container)));
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(24), dp(24));
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(getColor(R.color.dc_container));
+            image.setBackground(circle);
+            image.setPadding(dp(8), dp(8), dp(8), dp(8));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
             lp.setMarginEnd(dp(16));
             row.addView(image, 0, lp);
         }
@@ -381,23 +386,22 @@ abstract class SettingsPage extends Activity {
             group = new LinearLayout(this);
             group.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            if (GROUPED) lp.setMargins(dp(16), 0, dp(16), dp(8));
+            lp.setMargins(dp(16), 0, dp(16), dp(8));
             body.addView(group, lp);
         }
         LinearLayout row = new LinearLayout(this);
         row.setTag(title.toString());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        int side = GROUPED ? dp(16) : edge();
-        row.setPadding(side, dp(14), side, dp(14));
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
         boolean two = summary != null && summary.length() > 0;
         row.setMinimumHeight(dp(two ? 72 : 56));
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
-        copy.addView(text(title, Build.VERSION.SDK_INT >= 31 ? 20 : 16, R.color.dc_text));
+        copy.addView(text(title, 18, R.color.dc_text));
         if (two) copy.addView(text(summary, 14, R.color.dc_secondary));
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        if (GROUPED && group.getChildCount() > 0) lp.topMargin = dp(2);
+        if (group.getChildCount() > 0) lp.topMargin = dp(2);
         group.addView(row, lp);
         return row;
     }
@@ -407,10 +411,6 @@ abstract class SettingsPage extends Activity {
         int last = group.getChildCount() - 1;
         for (int n = 0; n <= last; n++) {
             View row = group.getChildAt(n);
-            if (!GROUPED) {
-                if (row.isClickable()) row.setBackgroundResource(resolve(android.R.attr.selectableItemBackground));
-                continue;
-            }
             float top = dp(n == 0 ? 20 : 4), bottom = dp(n == last ? 20 : 4);
             GradientDrawable shape = new GradientDrawable();
             shape.setColor(getColor(R.color.dc_surface));
@@ -444,7 +444,9 @@ abstract class SettingsPage extends Activity {
         pill.setColor(getColor(R.color.dc_primary));
         pill.setCornerRadius(dp(28));
         b.setBackground(ripple(pill));
-        b.setPadding(dp(24), dp(12), dp(24), dp(12));
+        b.setPadding(dp(24), dp(16), dp(24), dp(16));
+        b.setTextSize(16);
+        b.setMinHeight(dp(56));
         ((LinearLayout.LayoutParams) b.getLayoutParams()).setMarginStart(edge());
         return b;
     }
@@ -504,7 +506,7 @@ abstract class SettingsPage extends Activity {
         e.setPadding(dp(16), dp(12), dp(16), dp(12));
         GradientDrawable box = new GradientDrawable();
         box.setColor(getColor(R.color.dc_field));
-        box.setCornerRadius(dp(4));
+        box.setCornerRadius(dp(16));
         e.setBackground(box);
         TextView problem = text("", 14, R.color.dc_error);
         problem.setPadding(edge(), dp(6), edge(), 0);

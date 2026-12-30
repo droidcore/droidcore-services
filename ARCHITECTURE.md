@@ -63,3 +63,11 @@ Tokens, tickets and codes are stored as SHA-256 digests. Passwords use scrypt.
 | Activation code | 10 minutes, once | Enroll one phone |
 | Device token | Until removed | Poll and answer for one phone |
 | Removal code | 10 minutes, once, one phone | Turn off DroidCore protection |
+
+## Lost mode page
+
+`CorefindService` learns about lost mode from the server and calls `LostScreen.show()` in the `:corefind` module. The module posts a visible full-screen notification, and Android opens `LostScreenActivity` over the lock screen. The page returns after someone unlocks and locks the phone again, and after a restart (`LOCKED_BOOT_COMPLETED`). It ends when the server or the owner ends lost mode. On Android 14 and later people can refuse full-screen notifications. The message is then an ordinary notification, and Corefind says so.
+
+## LineageOS Setup Wizard
+
+LineageOS opens `org.lineageos.settings.device.SUW_SETTINGS` as its device setup step. `LineageSetup` enables an activity alias for it during the first boot, unless another app on the phone already answers it, and disables it once the phone is set up. A phone's own build has priority, and nothing in the wizard is modified.

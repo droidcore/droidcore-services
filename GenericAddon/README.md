@@ -1,6 +1,6 @@
-# DroidCore Generic 0.2.0 — release candidates
+# DroidCore Generic 0.2.1 — release candidates
 
-Target: LineageOS 18–24, Android SDK 30–37. DCS 0.2.0 and QuikMenu 0.3.0 have no native libraries. Release APKs share a separate app signing certificate; OTA ZIPs use a separate recovery signing certificate. No developer serial IDs. The existing private debug beta (PDB) build path and signing identity remain separate.
+Target: LineageOS 18–24, Android SDK 30–37. DCS 0.2.1 and QuikMenu 0.3.0 have no native libraries. Release APKs share a separate app signing certificate; OTA ZIPs use a separate recovery signing certificate. No developer serial IDs. PDB was retired on 2026-12-30. New packages use the main release signing identity only. Historical PDB artifacts remain separate for removal and audit.
 
 These are **test candidates**, not universal validated firmware. Public development preview; no actual device flash or boot test of these generic builds. Recovery must accept the project release certificate through its normal verification mechanism; never disable signature checks or AVB to force installation.
 

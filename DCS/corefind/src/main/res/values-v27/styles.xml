@@ -1,0 +1,9 @@
+<resources>
+    <style name="LostScreen" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lost_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/lost_light</item>
+        <item name="android:windowLightNavigationBar">@bool/lost_light</item>
+    </style>
+</resources>

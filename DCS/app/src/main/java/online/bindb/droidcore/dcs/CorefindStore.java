@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import com.droidcore.corefind.lockedscreen.LostScreen;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
@@ -45,12 +46,13 @@ final class CorefindStore {
     }
     JSONObject lost(){try{return new JSONObject(p.getString("lost_mode",""));}catch(Exception e){return null;}}
     void updateLost(JSONObject state){
-        if(!active()||state==null){p.edit().remove("lost_mode").apply();return;}
+        if(!active()||state==null){p.edit().remove("lost_mode").apply();LostScreen.clear(context);return;}
         String id=state.optString("command_id"),mode=state.optString("mode");
         if(id.matches("[0-9a-f-]{36}")&&(mode.equals("account")||mode.equals("phone")||mode.equals("both")))p.edit().putString("lost_mode",state.toString()).apply();
     }
-    void clear(){p.edit().clear().commit();}
+    void clear(){p.edit().clear().commit();LostScreen.clear(context);}
     void eraseRevokedCredentials() throws Exception {
+        LostScreen.clear(context);
         if(!p.edit().clear().commit())throw new IllegalStateException("Could not clear local device enrollment");
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);
     }

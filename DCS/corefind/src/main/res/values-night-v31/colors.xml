@@ -1,0 +1,8 @@
+<resources>
+    <bool name="lost_light">false</bool>
+    <color name="lost_background">@android:color/system_accent1_800</color>
+    <color name="lost_card">@android:color/system_accent1_700</color>
+    <color name="lost_text">@android:color/system_accent1_100</color>
+    <color name="lost_accent">@android:color/system_accent1_200</color>
+    <color name="lost_on_accent">@android:color/system_accent1_800</color>
+</resources>

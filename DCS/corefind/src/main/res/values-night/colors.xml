@@ -1,0 +1,8 @@
+<resources>
+    <bool name="lost_light">false</bool>
+    <color name="lost_background">#00391B</color>
+    <color name="lost_card">#0B522C</color>
+    <color name="lost_text">#D9FADF</color>
+    <color name="lost_accent">#86DFA4</color>
+    <color name="lost_on_accent">#00391B</color>
+</resources>
