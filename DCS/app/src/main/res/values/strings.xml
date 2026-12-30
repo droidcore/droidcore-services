@@ -305,7 +305,7 @@
     <string name="license_robot_text">Modified from work created and shared by Google, used under the Creative Commons 3.0 Attribution License</string>
     <string name="project_title">Project information</string>
     <string name="project_summary">Source code, releases and problem reports on GitHub</string>
-    <string name="setup_again">Go through the five steps again</string>
+    <string name="setup_again">Go through the steps again</string>
     <string name="updates_title">DroidCore updates</string>
     <string name="updates_summary">Check for a new signed release</string>
     <string name="updates_other_channel">Public updates can’t replace this build because it’s signed with a different key. Get its updates where you got the build.</string>
@@ -364,6 +364,44 @@
     <string name="setup_finished">You’re all set</string>
     <string name="setup_finished_text">Find all of this under DroidCore Settings in your phone’s Settings.</string>
     <string name="setup_continue">Continue</string>
-    <string name="setup_wizard_finished">You can add the Store and Corefind later under DroidCore Settings in your phone’s Settings.</string>
+    <string name="setup_wizard_finished">You can add Corefind later under DroidCore Settings in your phone’s Settings.</string>
     <string name="setup_open">Open DroidCore Settings</string>
+
+    <!-- Apps -->
+    <string name="apps_title">DroidCore apps</string>
+    <string name="apps_text">DroidCore downloads these apps, checks their signatures and hands them to Android. Android asks before it installs each one.</string>
+    <string name="apps_hint">F-Droid comes from f-droid.org and Messages from GitHub. Use Wi‑Fi if your data is limited.</string>
+    <string name="apps_get">Download and install</string>
+    <string name="apps_downloading">Downloading…</string>
+    <string name="apps_installing">Waiting for Android to install it</string>
+    <string name="apps_installed">Installed</string>
+    <string name="apps_too_old">Needs a newer Android version</string>
+    <string name="apps_done">Everything is installed</string>
+    <string name="apps_continue">Continue</string>
+    <string name="apps_no_file">There is no download for this phone yet.</string>
+    <string name="apps_wrong_signature">The download doesn’t have the right signature. Nothing was installed.</string>
+    <string name="apps_no_space">There isn’t enough free space.</string>
+    <string name="apps_failed">Android couldn’t install the app. Try again.</string>
+    <string name="app_fdroid">F-Droid</string>
+    <string name="app_fdroid_summary">App store for free and open source apps</string>
+    <string name="app_messages">DroidCore Messages</string>
+    <string name="app_messages_summary">SMS, MMS and encrypted chat</string>
+    <string name="setup_apps">Get your apps</string>
+    <string name="setup_apps_text">Install F-Droid and Messages. F-Droid then keeps your apps up to date.</string>
+    <string name="setup_apps_choice">F-Droid and Messages</string>
+    <string name="setup_repository">Connect my app catalog</string>
+    <string name="setup_repository_text">Adds your private DroidCore repository to F-Droid with your own key</string>
+    <string name="store_add_private">Add my catalog to F-Droid</string>
+    <string name="store_connect_fdroid">F-Droid opens with your address and key filled in, and asks before it adds them. The key isn’t shown again after you leave this screen.</string>
+    <string name="services_about_title">About DroidCore Services</string>
+
+    <!-- Developer settings -->
+    <string name="developer_title">DroidCore Developer Settings</string>
+    <string name="developer_summary">Previews for developers and testers</string>
+    <string name="developer_on">DroidCore Developer Settings are on</string>
+    <string name="developer_use">Use developer settings</string>
+    <string name="developer_use_summary">Turning this off hides them again. Added repositories stay in F-Droid</string>
+    <string name="developer_repo">DroidCore Public Developer Repository</string>
+    <string name="developer_repo_text">Early versions of DroidCore’s own apps. They can have serious bugs. This isn’t the Beta catalog and needs no account.</string>
+    <string name="developer_repo_summary">Previews of DroidCore’s own apps</string>
 </resources>

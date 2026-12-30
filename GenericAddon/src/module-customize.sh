@@ -9,4 +9,5 @@ for package in online.bindb.droidcore.dcs online.bindb.droidcore.quikmenu; do
 done
 (cd "$MODPATH" && sha256sum -c SHA256SUMS) || abort 'Payload checksum failed.'
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
+if [ -e /system/etc/fdroid/additional_repos.json ]; then rm -rf "$MODPATH/system/etc"; ui_print 'This phone already has its own F-Droid repository list. It stays as it is.'; fi
 ui_print 'DroidCore systemless module installed. Reboot to test native Settings. No boot image or super partition modified by this module.'

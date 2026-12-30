@@ -6,6 +6,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Bundle;
+import org.json.JSONObject;
 
 public final class CoreProvider extends ContentProvider {
     public static final String AUTHORITY = "online.bindb.droidcore.dcs.core";
@@ -31,12 +33,35 @@ public final class CoreProvider extends ContentProvider {
                 break;
             case "profile":
                 out = new MatrixCursor(new String[]{"profile_id", "display_name"});
-                if (account.active()) out.addRow(new Object[]{account.id(),account.name()});
+                if (account.active()) out.addRow(new Object[]{account.id(), account.name()});
                 else if (profile.exists()) out.addRow(new Object[]{profile.id(), profile.name()});
                 break;
             default: throw new IllegalArgumentException("Unknown DCS endpoint");
         }
         out.setNotificationUri(context.getContentResolver(), uri);
+        return out;
+    }
+    /**
+     * Signs Messages in to chat with this phone's account. Only apps with DroidCore's signature can ask,
+     * and they get a chat sign-in for one phone. The account session itself never leaves this app.
+     */
+    @Override public Bundle call(String method, String arg, Bundle extras) {
+        authorize();
+        if (!"chat_enroll".equals(method) || extras == null) throw new IllegalArgumentException("Unknown DCS method");
+        Bundle out = new Bundle();
+        AccountStore account = new AccountStore(getContext());
+        try {
+            if (!account.active()) throw new AccountApi.ApiError(401, getContext().getString(R.string.session_ended));
+            JSONObject reply = account.call("/v1/chat/enroll", new JSONObject().put("device", extras.getString("device", "")).put("label", extras.getString("label", "")));
+            out.putString("token", reply.getString("token"));
+            out.putString("user", reply.getString("user"));
+            out.putString("username", account.username());
+        } catch (AccountApi.ApiError e) {
+            out.putInt("status", e.status);
+            out.putString("error", e.getMessage());
+        } catch (Exception e) {
+            out.putInt("status", 0);
+        }
         return out;
     }
     @Override public String getType(Uri uri) {

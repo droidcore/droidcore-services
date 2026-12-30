@@ -4,7 +4,8 @@ OUT="$1"; WORK="$2"; MODE="$3"
 # TWRP hands over numbers such as 26, and Android's shell only accepts one digit after >&.
 ui() { printf 'ui_print %s\nui_print\n' "$*" 2>/dev/null >> "/proc/self/fd/$OUT" || echo "$*"; }
 fail() { ui "ERROR: $*"; exit 1; }
-SELF=0; MOUNT=''; A=''; RW=0; SETRW=0; STAGE=''; BACK=''; NEW=''; SUCCESS=0
+SELF=0; MOUNT=''; A=''; RW=0; SETRW=0; STAGE=''; BACK=''; NEW=''; REPOS=''; NEWREPOS=0; NEWDIR=0; SUCCESS=0
+# QuikMenu came with releases up to 0.2.2. Installing now removes it.
 NAMES='DroidCoreServices DroidCoreQuikMenu'
 # Deletes only the two known paths below a private work directory.
 discard() {
@@ -14,6 +15,8 @@ discard() {
 cleanup() {
  code=$?; trap - 0
  if [ "$SUCCESS" = 0 ]; then
+  if [ "$NEWREPOS" = 1 ]; then rm -f "$REPOS"; fi
+  if [ "$NEWDIR" = 1 ]; then rmdir "${REPOS%/*}" 2>/dev/null || :; fi
   for name in $NEW; do rm -f "$A/$name/$name.apk"; rmdir "$A/$name" 2>/dev/null || :; done
   [ -z "$BACK" ] || for name in $NAMES; do
    [ -d "$BACK/$name" ] || continue
@@ -169,12 +172,17 @@ select_system() {
  case "$SDK" in 29|30|31|32|33|34|35|36|37) ;; *) fail "Unsupported or unknown Android SDK: $SDK";; esac
 }
 select_system; ui "Detected LineageOS $VERSION on $DEVICE; verified ext4 partition."
-H1=$(sha256sum "$WORK/DroidCoreServices.apk" | cut -d' ' -f1); H2=$(sha256sum "$WORK/DroidCoreQuikMenu.apk" | cut -d' ' -f1)
+H1=$(sha256sum "$WORK/DroidCoreServices.apk" | cut -d' ' -f1)
 hash_of() { sha256sum "$1" | cut -d' ' -f1; }
+# F-Droid reads this list when it starts for the first time. A list from the phone's own build stays as it is.
+REPOS="$SYSTEM/etc/fdroid/additional_repos.json"; REPOSTATE=absent
+if [ -L "$SYSTEM/etc" ] || [ -L "${REPOS%/*}" ] || [ -L "$REPOS" ]; then REPOSTATE=other
+elif [ -e "$REPOS" ]; then if [ -f "$REPOS" ] && [ "$(hash_of "$REPOS")" = "$(hash_of "$WORK/additional_repos.json")" ]; then REPOSTATE=same; else REPOSTATE=other; fi; fi
+[ "$REPOSTATE" != other ] || ui 'This phone already has its own F-Droid repository list. It stays as it is.'
 # Sets STATE to absent, same or earlier. Anything DroidCore did not install stops here.
 inspect() {
  name="$1"; dir="$A/$name"; STATE=absent
- case "$name" in DroidCoreServices) want="$H1"; earlier="$APPROVED_PREVIOUS_DCS";; *) want="$H2"; earlier="$APPROVED_PREVIOUS_QUIK";; esac
+ case "$name" in DroidCoreServices) want="$H1"; earlier="$APPROVED_PREVIOUS_DCS";; *) want=none; earlier="$APPROVED_PREVIOUS_QUIK";; esac
  [ ! -L "$dir" ] || fail "Existing $name path is a symlink"
  [ -e "$dir" ] || return 0
  [ -d "$dir" ] && [ -f "$dir/$name.apk" ] && [ ! -L "$dir/$name.apk" ] || fail "Unknown existing $name directory"
@@ -203,12 +211,11 @@ fi
 label() { chcon u:object_r:system_file:s0 "$@"; }
 if [ "$MODE" = install ]; then
  STAGE=$(mktemp -d "$A/.dc-stage.XXXXXX") || fail 'System is not writable. Nothing was changed'
- for name in $NAMES; do
+ for name in DroidCoreServices; do
   inspect "$name"; [ "$STATE" != same ] || continue
   new="$STAGE/$name"; mkdir "$new" && cp "$WORK/$name.apk" "$new/$name.apk" || fail "Could not copy $name"
   chown 0:0 "$new" "$new/$name.apk" && chmod 755 "$new" && chmod 644 "$new/$name.apk" && label "$new" "$new/$name.apk" || fail "Could not prepare $name"
-  case "$name" in DroidCoreServices) want="$H1";; *) want="$H2";; esac
-  [ "$(hash_of "$new/$name.apk")" = "$want" ] || fail "$name was not copied correctly"
+  [ "$(hash_of "$new/$name.apk")" = "$H1" ] || fail "$name was not copied correctly"
  done
 fi
 BACK=$(mktemp -d "$A/.dc-old.XXXXXX") || fail 'System is not writable. Nothing was changed'
@@ -216,13 +223,20 @@ for name in $NAMES; do
  inspect "$name"
  if [ "$MODE" = install ] && [ "$STATE" = same ]; then continue; fi
  if [ "$STATE" != absent ]; then mv "$A/$name" "$BACK/$name" || fail "Could not move the old $name"; fi
- if [ "$MODE" = install ]; then NEW="$NEW $name"; mv "$STAGE/$name" "$A/$name" || fail "Could not install $name"; fi
+ if [ "$MODE:$name" = install:DroidCoreServices ]; then NEW="$NEW $name"; mv "$STAGE/$name" "$A/$name" || fail "Could not install $name"; fi
 done
+case "$MODE:$REPOSTATE" in
+ install:absent)
+  if [ ! -d "${REPOS%/*}" ]; then NEWDIR=1; mkdir "${REPOS%/*}" && chown 0:0 "${REPOS%/*}" && chmod 755 "${REPOS%/*}" && label "${REPOS%/*}" || fail 'Could not add the F-Droid repository folder'; fi
+  NEWREPOS=1
+  cp "$WORK/additional_repos.json" "$REPOS" && chown 0:0 "$REPOS" && chmod 644 "$REPOS" && label "$REPOS" && [ "$(hash_of "$REPOS")" = "$(hash_of "$WORK/additional_repos.json")" ] || fail 'Could not add the F-Droid repository';;
+ remove:same) rm -f "$REPOS" || fail 'Could not remove the F-Droid repository'; rmdir "${REPOS%/*}" 2>/dev/null || :;;
+esac
 sync
 for name in $NAMES; do
  inspect "$name"
- case "$MODE:$STATE" in install:same|remove:absent) ;; *) fail 'Final check failed';; esac
+ case "$MODE:$name:$STATE" in install:DroidCoreServices:same|install:DroidCoreQuikMenu:absent|remove:*:absent) ;; *) fail 'Final check failed';; esac
 done
 SUCCESS=1
 if [ "$MODE" = remove ]; then ui 'DroidCore was removed from the system. Your data, boot, recovery and vendor were not changed.'
-else ui 'DroidCore Services and QuikMenu are installed. Boot, vbmeta, vendor, recovery and data were not changed. Restart, then open Settings.'; fi
+else ui 'DroidCore Services is installed. Boot, vbmeta, vendor, recovery and data were not changed. Restart, and DroidCore helps you set up the rest.'; fi

@@ -26,7 +26,7 @@ public final class SelfDestructActivity extends SettingsPage {
         paragraph(system ? R.string.remove_system : R.string.remove_user);
         if (system) row(R.string.remove_packages, getString(R.string.remove_packages_summary), () -> browse(ServicesActivity.PROJECT + "/releases"));
         row(R.string.remove_app_info, getString(system ? R.string.remove_app_info_system : R.string.remove_app_info_user), () -> appInfo(getPackageName()));
-        row(R.string.remove_quikmenu, getString(R.string.remove_quikmenu_summary), () -> appInfo("online.bindb.droidcore.quikmenu"));
+        if (Suite.installed(this, "online.bindb.droidcore.quikmenu")) row(R.string.remove_quikmenu, getString(R.string.remove_quikmenu_summary), () -> appInfo("online.bindb.droidcore.quikmenu"));
     }
     private void appInfo(String name) { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + name))); }
 

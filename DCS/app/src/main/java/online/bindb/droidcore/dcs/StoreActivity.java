@@ -2,7 +2,6 @@ package online.bindb.droidcore.dcs;
 
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.net.Uri;
 import android.text.format.DateUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,6 +21,9 @@ public final class StoreActivity extends SettingsPage {
         super.onStart();
         if (new AccountStore(this).active()) load("load", null);
     }
+    /** Set by setup: goes straight to the terms, and then to F-Droid. */
+    static final String CONNECT = "connect";
+    private boolean connecting() { return getIntent().getBooleanExtra(CONNECT, false); }
     private interface Change { String run(AccountStore account) throws Exception; }
     private void load(String tag, Change change) {
         Model m = m();
@@ -63,11 +65,16 @@ public final class StoreActivity extends SettingsPage {
         int count = tickets == null ? 0 : tickets.length();
         boolean available = m.status.optBoolean("available");
         info(R.string.store_status, getString(!available ? R.string.store_unassigned : count > 0 ? R.string.store_active : R.string.store_ready));
-        if (available && count == 0) row(R.string.store_activate, getString(R.string.store_activate_summary), () -> acceptTerms(m));
+        if (available && !m.status.optBoolean("active_current_session")) row(R.string.store_activate, getString(R.string.store_activate_summary), () -> acceptTerms(m));
         if (m.ticket != null) {
             category(R.string.store_connect);
-            paragraph(R.string.store_connect_hint);
-            primary(R.string.store_copy_address, () -> copy(R.string.store_address, "https://droidcore:" + m.ticket + "@" + PRIVATE_REPO.substring(8) + "/?fingerprint=" + PRIVATE_FINGERPRINT, true));
+            if (Suite.genuine(this, Suite.App.FDROID)) {
+                paragraph(R.string.store_connect_fdroid);
+                primary(R.string.store_add_private, () -> connect(m.ticket));
+            } else {
+                paragraph(R.string.store_connect_hint);
+            }
+            secondary(R.string.store_copy_address, () -> copy(R.string.store_address, "https://droidcore:" + m.ticket + "@" + PRIVATE_REPO.substring(8) + "/?fingerprint=" + PRIVATE_FINGERPRINT, true));
         }
         if (count == 0) return;
         category(R.string.store_tickets);
@@ -83,6 +90,10 @@ public final class StoreActivity extends SettingsPage {
         }
         paragraph(R.string.store_tickets_hint);
     }
+    /** The ticket goes only to the real F-Droid, never to another app that opens the same links. */
+    private void connect(String ticket) {
+        if (Suite.genuine(this, Suite.App.FDROID)) open(Suite.repository(PRIVATE_REPO, PRIVATE_FINGERPRINT, ticket).setPackage(Suite.App.FDROID.id));
+    }
     private void acceptTerms(Model m) {
         String version = m.terms.optString("version"), unexpected = getString(R.string.store_unexpected);
         present(new AlertDialog.Builder(this).setTitle(R.string.store_terms).setMessage(m.terms.optString("text"))
@@ -95,19 +106,27 @@ public final class StoreActivity extends SettingsPage {
     }
     @Override protected void onDone(String tag, boolean ok) {
         if (ok && tag.equals("revoked")) toast(R.string.ticket_revoked);
-        if (ok && tag.equals("activated")) toast(R.string.store_activated);
+        if (ok && tag.equals("activated")) {
+            toast(R.string.store_activated);
+            if (connecting()) connect(m().ticket);
+        }
+        if (ok && tag.equals("load") && connecting() && m().ticket == null && m().status.optBoolean("available") && !m().status.optBoolean("active_current_session")) acceptTerms(m());
         // Another device may have activated or revoked first, so show what is true now.
         if (!ok && !tag.equals("load") && !new AccountStore(this).active()) render();
     }
 
     static void publicRepository(SettingsPage page) {
         page.category(R.string.store_public);
-        page.row(R.string.store_add_public, page.getString(R.string.store_add_public_summary), () -> {
-            Intent add = new Intent(Intent.ACTION_VIEW, Uri.parse(BASE_REPO.replace("https://", "fdroidrepos://") + "?fingerprint=" + BASE_FINGERPRINT));
-            if (add.resolveActivity(page.getPackageManager()) != null) page.open(add);
-            else page.confirm(R.string.store_no_client, page.getString(R.string.store_no_client_message), R.string.store_copy_address, () -> copyPublic(page));
-        });
-        page.row(R.string.store_copy_address, BASE_REPO, () -> copyPublic(page));
+        repository(page, BASE_REPO, BASE_FINGERPRINT, R.string.store_add_public_summary);
     }
-    private static void copyPublic(SettingsPage page) { page.copy(R.string.store_address, BASE_REPO + "?fingerprint=" + BASE_FINGERPRINT, false); }
+    /** Two rows that add a public repository to F-Droid or copy its address. */
+    static void repository(SettingsPage page, String address, String fingerprint, int summary) {
+        Runnable copy = () -> page.copy(R.string.store_address, address + "?fingerprint=" + fingerprint, false);
+        page.row(R.string.store_add_public, page.getString(summary), () -> {
+            Intent add = Suite.repository(address, fingerprint, null);
+            if (add.resolveActivity(page.getPackageManager()) != null) page.open(add);
+            else page.confirm(R.string.store_no_client, page.getString(R.string.store_no_client_message), R.string.store_copy_address, copy);
+        });
+        page.row(R.string.store_copy_address, address, copy);
+    }
 }

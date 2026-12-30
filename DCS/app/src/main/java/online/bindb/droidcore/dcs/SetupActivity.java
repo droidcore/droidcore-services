@@ -9,11 +9,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 /**
- * Five optional steps inside DroidCore, or four inside LineageOS's Setup Wizard.
+ * Six optional steps inside DroidCore, or five inside LineageOS's Setup Wizard.
  * It never turns anything on by itself.
  */
 public final class SetupActivity extends SettingsPage {
-    private static final int LAST = 4;
+    private static final int LAST = 5;
     private int step;
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("dcs_setup", MODE_PRIVATE); }
@@ -26,7 +26,7 @@ public final class SetupActivity extends SettingsPage {
         return true;
     }
 
-    /** Part of LineageOS's Setup Wizard. The Store and Corefind wait, because the screen lock comes later there. */
+    /** Part of LineageOS's Setup Wizard. Corefind waits, because the screen lock comes later there. */
     private boolean wizard;
 
     @Override protected void onCreate(Bundle state) {
@@ -41,7 +41,7 @@ public final class SetupActivity extends SettingsPage {
         out.putInt("step", step);
     }
     private void name() {
-        setTitle(new int[]{R.string.setup_welcome, R.string.setup_about, R.string.account_title, R.string.setup_extras, R.string.setup_finished}[step]);
+        setTitle(new int[]{R.string.setup_welcome, R.string.setup_about, R.string.account_title, R.string.setup_apps, R.string.setup_extras, R.string.setup_finished}[step]);
     }
     private void go(int next) {
         step = next;
@@ -49,7 +49,7 @@ public final class SetupActivity extends SettingsPage {
         render();
     }
     @Override void goBack() {
-        if (step > 0) go(step == LAST && wizard ? 2 : step - 1);
+        if (step > 0) go(step == LAST && wizard ? 3 : step - 1);
         else finish();
     }
     @SuppressWarnings("deprecation")
@@ -82,14 +82,24 @@ public final class SetupActivity extends SettingsPage {
             case 2:
                 if (account.active()) {
                     info(account.name(), "@" + account.username());
-                    primary(R.string.next, () -> go(afterAccount()));
+                    primary(R.string.next, () -> go(3));
                 } else {
                     paragraph(R.string.setup_sign_in_text);
                     primary(R.string.setup_sign_in, () -> openForResult(new Intent(this, AccountActivity.class).putExtra(AccountActivity.FROM_SETUP, true), 501));
-                    secondary(R.string.setup_skip, () -> go(afterAccount()));
+                    secondary(R.string.setup_skip, () -> go(3));
                 }
                 break;
             case 3:
+                paragraph(R.string.setup_apps_text);
+                boolean complete = AppsActivity.missing(this).isEmpty();
+                row(R.string.apps_title, getString(complete ? R.string.apps_done : R.string.setup_apps_choice), () -> open(AppsActivity.class));
+                if (Suite.genuine(this, Suite.App.FDROID)) {
+                    if (account.active()) row(R.string.setup_repository, getString(R.string.setup_repository_text), () -> open(new Intent(this, StoreActivity.class).putExtra(StoreActivity.CONNECT, true)));
+                    else info(R.string.setup_repository, getString(R.string.setup_needs_account));
+                }
+                primary(R.string.next, () -> go(wizard ? LAST : 4));
+                break;
+            case 4:
                 paragraph(R.string.setup_extras_text);
                 row(R.string.store_title, getString(account.active() ? R.string.setup_store_choice : R.string.setup_store_public), () -> open(StoreActivity.class));
                 row(R.string.corefind_title, getString(device.active() ? R.string.on : account.active() ? R.string.setup_corefind_choice : R.string.setup_needs_account), () -> open(CorefindActivity.class));
@@ -104,9 +114,8 @@ public final class SetupActivity extends SettingsPage {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 501 && result == RESULT_OK) { step = afterAccount(); name(); }
+        if (request == 501 && result == RESULT_OK) { step = 3; name(); }
     }
-    private int afterAccount() { return wizard ? LAST : 3; }
     private void complete() {
         prefs(this).edit().putBoolean("completed", true).apply();
         setResult(RESULT_OK);

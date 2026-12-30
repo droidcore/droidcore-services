@@ -13,6 +13,9 @@ TERMS_TEXT=('Private DroidCore Store preview. Your Store ticket is personal and 
             'Installed or locally cached copies are not removed when access ends. '
             'This preview has no purchase or subscription. Your account session and terms acceptance are recorded to provide access.')
 
+# The base repository offers DroidCore Services only. The developer one adds previews of DroidCore's own apps.
+PUBLIC_APKS={'_public_base':re.compile(r'online\.bindb\.droidcore\.dcs_[0-9]+\.apk'),'_public_dev':re.compile(r'(?:online\.bindb\.droidcore\.(?:dcs|quikmenu)|com\.droidcore\.(?:messagecore|corevid))_[0-9]+\.apk')}
+
 def valid_path(value):
     return isinstance(value,str) and len(value)<=512 and all(PART_RE.fullmatch(p) and p not in ('.','..') for p in value.split('/'))
 
@@ -128,20 +131,23 @@ def init_store(app, db_file, conn, authenticate):
         except Exception:db.rollback();raise
         return jsonify(ok=True,revoked=count)
     @app.get('/repo/base/repo/<path:filename>')
-    def base_repo(filename):
-        # Independent public release directory: never an account view and never
-        # any private catalog. _public_base cannot match VIEW_RE.
+    def base_repo(filename):return public_repo('_public_base',filename)
+    @app.get('/repo/dev/repo/<path:filename>')
+    def developer_repo(filename):return public_repo('_public_dev',filename)
+    def public_repo(folder,filename):
+        # Independent public release directories: never an account view and never
+        # any private catalog. Their names cannot match VIEW_RE.
         if request.query_string or not valid_path(filename):return fail('Repository file not found.',404)
         base=app.config['STORE_REPO_ROOT']
         if not base:return fail('Repository file not found.',404)
-        branch=Path(base).resolve()/'_public_base'
+        branch=Path(base).resolve()/folder
         directory=branch/'repo'; manifest=branch/'public-files.json'
         try:
             if branch.is_symlink() or directory.is_symlink() or manifest.is_symlink() or not directory.is_dir() or not manifest.is_file() or manifest.stat().st_size>65536:return fail('Repository file not found.',404)
             allowed=json.loads(manifest.read_text())
             if not isinstance(allowed,list) or len(allowed)>100 or filename not in allowed:return fail('Repository file not found.',404)
             # Strict file types and package name even if a manifest is misconfigured.
-            if not (filename in {'entry.jar','index-v2.json'} or re.fullmatch(r'online\.bindb\.droidcore\.dcs_[0-9]+\.apk',filename) or re.fullmatch(r'icons(?:-[0-9]+)?/[A-Za-z0-9_.-]+\.png',filename)):return fail('Repository file not found.',404)
+            if not (filename in {'entry.jar','index-v2.json'} or PUBLIC_APKS[folder].fullmatch(filename) or re.fullmatch(r'icons(?:-[0-9]+)?/[A-Za-z0-9_.-]+\.png',filename)):return fail('Repository file not found.',404)
             at=directory
             for part in filename.split('/'):
                 at=at/part

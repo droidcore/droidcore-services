@@ -25,8 +25,8 @@ final class UpdateClient {
         try{return UpdateTrust.APP_SIGNER.equals(signer(c.getPackageManager().getPackageInfo(c.getPackageName(),flags())));}catch(Exception e){return false;}
     }
     static long current(Context c)throws Exception {PackageInfo p=c.getPackageManager().getPackageInfo(c.getPackageName(),0);return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}
-    private static int flags(){return Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES;}
-    private static String signer(PackageInfo p)throws Exception {
+    static int flags(){return Build.VERSION.SDK_INT>=28?PackageManager.GET_SIGNING_CERTIFICATES:PackageManager.GET_SIGNATURES;}
+    static String signer(PackageInfo p)throws Exception {
         if(p==null)return "";
         android.content.pm.Signature[] signatures=Build.VERSION.SDK_INT>=28?(p.signingInfo==null?null:p.signingInfo.getApkContentsSigners()):p.signatures;
         return signatures!=null&&signatures.length==1?UpdateTrust.sha256(signatures[0].toByteArray()):"";

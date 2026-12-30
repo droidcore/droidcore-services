@@ -24,4 +24,14 @@ with tempfile.TemporaryDirectory() as td:
     assert client.get('/repo/base/repo/../entry.jar').status_code==404
     assert client.get('/repo/entry.jar').status_code==401
     assert client.get('/repo/online.bindb.droidcore.dcs_17.apk').status_code==401
-    print('10 public mirror isolation checks passed')
+    dev=root/'views/_public_dev/repo';dev.mkdir(parents=True)
+    files=['entry.jar','online.bindb.droidcore.dcs_20.apk','com.droidcore.messagecore_1.apk','com.droidcore.corevid_1.apk','com.mochy.mochymusic_88.apk']
+    for name in files:(dev/name).write_bytes(name.encode())
+    (dev.parent/'public-files.json').write_text(json.dumps(files))
+    for name in files[:-1]:assert client.get('/repo/dev/repo/'+name).data==name.encode()
+    assert client.get('/repo/dev/repo/'+files[-1]).status_code==404
+    # The base repository never offers anything but DroidCore Services, even with a wrong manifest.
+    (base/files[2]).write_bytes(b'preview');(base.parent/'public-files.json').write_text(json.dumps(['entry.jar',files[2]]))
+    assert client.get('/repo/base/repo/'+files[2]).status_code==404
+    assert client.get('/repo/dev/repo/entry.jar?x=y').status_code==404
+    print('17 public mirror isolation checks passed')

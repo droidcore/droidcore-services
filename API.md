@@ -46,6 +46,7 @@ Usernames have 3 to 32 characters and passwords 12 to 128.
 | `POST /v1/store/keys/revoke` | `id`, or `all: true` | |
 | `GET /repo/<file>` | | HTTP Basic, user `droidcore`, password is the ticket |
 | `GET /repo/base/repo/<file>` | | Public repository, no sign-in |
+| `GET /repo/dev/repo/<file>` | | Public developer repository with previews of DroidCore's own apps, no sign-in |
 
 ## Corefind, from the account
 

@@ -12,7 +12,7 @@ host="${ANDROID_HOST_OUT:?Set ANDROID_HOST_OUT to AOSP/Lineage host tools direct
 mkdir -p dist
 tmp=$(mktemp -d "$PWD/.build.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-for spec in 'DCS:DroidCoreServices' 'QuikMenu:DroidCoreQuikMenu'; do
+for spec in 'DCS:DroidCoreServices'; do
   project="${spec%:*}"; name="${spec#*:}"
   if [[ -n "${SIGNED_APKS:-}" ]]; then
    # Repackages apps that are already published, byte for byte.
@@ -29,7 +29,6 @@ for spec in 'DCS:DroidCoreServices' 'QuikMenu:DroidCoreQuikMenu'; do
   if grep -q 'CN=Android Debug' "$tmp/$name.cert"; then echo 'Debug key refused';exit 1;fi
   "$buildtools/zipalign" -c -p 4 "$tmp/$name.apk"
 done
-test "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreServices.cert" | head -1)" = "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreQuikMenu.cert" | head -1)"
 if [[ -f ../LineageAddon/keys/preview-ota.x509.pem ]]; then
  [[ "$(openssl x509 -in "$keys/ota.x509.pem" -noout -fingerprint -sha256)" != "$(openssl x509 -in ../LineageAddon/keys/preview-ota.x509.pem -noout -fingerprint -sha256)" ]] || { echo 'Preview OTA key refused';exit 1; }
 fi
@@ -41,13 +40,14 @@ for zip in "${previous[@]}"; do
  n=${#previous_args[@]}
  for spec in 'DroidCoreServices:--previous' 'DroidCoreQuikMenu:--previous-quik'; do
   name="${spec%:*}"; old="$tmp/previous-$n-$name.apk"
-  unzip -p "$zip" "payload/$name.apk" > "$old"
+  # QuikMenu is only in releases up to 0.2.2.
+  unzip -p "$zip" "payload/$name.apk" > "$old" 2>/dev/null || { [[ $name == DroidCoreQuikMenu ]] && continue; echo "$name is missing in $zip"; exit 1; }
   signer=$("$buildtools/apksigner" verify --print-certs "$old" 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1)
-  [[ "$signer" == "$(grep 'certificate SHA-256 digest:' "$tmp/$name.cert" | head -1)" ]] || { echo "Previous $name signer mismatch";exit 1; }
+  [[ "$signer" == "$(grep 'certificate SHA-256 digest:' "$tmp/DroidCoreServices.cert" | head -1)" ]] || { echo "Previous $name signer mismatch";exit 1; }
   previous_args+=("${spec#*:}" "$old")
  done
 done
-python build.py --version "$version" --dcs "$tmp/DroidCoreServices.apk" --quik "$tmp/DroidCoreQuikMenu.apk" --out "$tmp" "${previous_args[@]}"
+python build.py --version "$version" --dcs "$tmp/DroidCoreServices.apk" --out "$tmp" "${previous_args[@]}"
 for mode in preflight install remove; do
   name="DroidCore-Lineage17.1-24-generic-${mode}-v$version"
   "$java" -Djava.library.path="$host/lib64" -jar "$host/framework/signapk.jar" -w "$keys/ota.x509.pem" "$keys/ota.pk8" "$tmp/$name-unsigned.zip" "$tmp/$name-signed.zip"

@@ -11,9 +11,9 @@ ui 'Generic Release Installer (@MODE@)'
 ui 'Device ID unrestricted; hardware/layout preflight required.'
 command -v unzip >/dev/null 2>&1 || { ui 'ERROR: recovery missing unzip'; exit 1; }
 WORK="$(mktemp -d /tmp/droidcore-generic.XXXXXX)" || exit 1
-cleanup() { rm -f "$WORK/install.sh" "$WORK/DroidCoreServices.apk" "$WORK/DroidCoreQuikMenu.apk" "$WORK/SHA256SUMS"; rmdir "$WORK/system" 2>/dev/null || :; rmdir "$WORK" 2>/dev/null || :; }
+cleanup() { rm -f "$WORK/install.sh" "$WORK/DroidCoreServices.apk" "$WORK/additional_repos.json" "$WORK/SHA256SUMS"; rmdir "$WORK/system" 2>/dev/null || :; rmdir "$WORK" 2>/dev/null || :; }
 trap cleanup 0
-for f in install.sh DroidCoreServices.apk DroidCoreQuikMenu.apk SHA256SUMS; do
+for f in install.sh DroidCoreServices.apk additional_repos.json SHA256SUMS; do
  unzip -p "$ZIP" "payload/$f" > "$WORK/$f" || { ui 'ERROR: invalid payload'; exit 1; }
 done
 /sbin/sh "$WORK/install.sh" "$OUT" "$WORK" '@MODE@'

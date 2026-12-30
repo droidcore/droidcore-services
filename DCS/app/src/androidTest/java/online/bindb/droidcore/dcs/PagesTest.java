@@ -25,7 +25,7 @@ import org.junit.runner.RunWith;
 public class PagesTest {
     private static final List<Class<? extends Activity>> SIGNED_OUT = List.of(MainActivity.class, AccountActivity.class, StoreActivity.class, CorefindActivity.class,
         PrivacyActivity.class, ServicesActivity.class, UpdateActivity.class, LicensesActivity.class, SelfDestructActivity.class, SetupActivity.class, LostModeActivity.class,
-        ProfileActivity.class, SessionsActivity.class);
+        ProfileActivity.class, SessionsActivity.class, AppsActivity.class, DeveloperActivity.class);
     private static final List<Class<? extends Activity>> SIGNED_IN = List.of(MainActivity.class, AccountActivity.class, AccountInfoActivity.class, DeleteAccountActivity.class,
         CorefindEnrollActivity.class, PrivacyActivity.class, SelfDestructActivity.class);
     private final Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();

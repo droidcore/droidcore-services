@@ -14,6 +14,9 @@
     <queries>
         <intent><action android:name="org.lineageos.settings.device.SUW_SETTINGS" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="fdroidrepos" /></intent>
+        <package android:name="org.fdroid.fdroid" />
+        <package android:name="com.droidcore.messagecore" />
+        <package android:name="online.bindb.droidcore.quikmenu" />
     </queries>
     <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:label="DroidCore Services" android:icon="@drawable/ic_dcs" android:theme="@style/AppTheme" android:supportsRtl="true">
         <activity android:name=".SetupActivity" android:exported="false" android:label="@string/setup_title" />
@@ -41,6 +44,8 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enrolled lost-device remote ring and screen lock with visible ongoing notification"/>
         </service>
         <activity android:name=".StoreActivity" android:exported="false" android:label="@string/store_title" />
+        <activity android:name=".AppsActivity" android:exported="false" android:label="@string/apps_title" />
+        <activity android:name=".DeveloperActivity" android:exported="false" android:label="@string/developer_title" />
         <activity android:name=".ProfileActivity" android:exported="false" android:label="@string/profile_title" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AccountInfoActivity" android:exported="false" android:label="@string/account_info_title" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/security_title" android:windowSoftInputMode="adjustResize" />

@@ -10,15 +10,16 @@ def superblock(fs,shared,old_verity):
   b[1028:1032]=(2).to_bytes(4,'little');b[1048]=2;b[1080:1082]=b'\x53\xef';b[1125]=0x40 if shared else 0x04
  if old_verity:b[8192:8196]=bytes.fromhex('01b001b0')
  return bytes(b)
-def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,lock='0',version='24.0-test',sdk='37',mode='preflight',expected=True,other_slot=False,ambiguous=False,existing=False,stage_fail=False,short='',no_vbmeta=False,missing_mapper=False,matching=False,extra=False,remove_fail=False,one=False,prior=False,bootctl=True,pending=None,shared=False,old_phone=False,old_verity=False,mounted=None,setrw=True):
+def run_case(label,*,repo_list=None,repo_fail=False,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,lock='0',version='24.0-test',sdk='37',mode='preflight',expected=True,other_slot=False,ambiguous=False,existing=False,stage_fail=False,short='',no_vbmeta=False,missing_mapper=False,matching=False,extra=False,remove_fail=False,one=False,prior=False,bootctl=True,pending=None,shared=False,old_phone=False,old_verity=False,mounted=None,setrw=True):
  global count
  with tempfile.TemporaryDirectory(prefix='dc-generic-test-') as td:
   r=Path(td);bin=r/'bin';bin.mkdir();dev=r/'dev/block';by=dev/'by-name';mp=dev/'mapper';bd=dev/'bootdevice/by-name'
   for d in (by,mp,bd):d.mkdir(parents=True)
   work=r/'work';work.mkdir();system=work/'system';app=system/'app';app.mkdir(parents=True)
   (system/'build.prop').write_text(f'ro.lineage.version={version}\nro.build.version.sdk={sdk}\n')
-  for name in ('DroidCoreServices','DroidCoreQuikMenu'):(work/(name+'.apk')).write_bytes((name+'-fixture').encode())
-  (work/'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in work.glob('*.apk')))
+  (work/'DroidCoreServices.apk').write_bytes(b'DroidCoreServices-fixture');(work/'additional_repos.json').write_text('[]\n');etc=system/'etc';etc.mkdir();repos=etc/'fdroid/additional_repos.json'
+  if repo_list is not None:repos.parent.mkdir();repos.write_text(repo_list)
+  (work/'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in (work/'DroidCoreServices.apk',work/'additional_repos.json')))
   actual=('_b' if slot=='_a' else '_a') if other_slot else (slot or ('_'+short if short else ''))
   if not missing_mapper:(mp if dynamic else by).joinpath('system'+actual).write_bytes(superblock(fs,shared,old_verity))
   if dynamic:(by/'super').write_bytes(b'superfixture')
@@ -30,7 +31,7 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
   if matching:
    for name in ('DroidCoreServices','DroidCoreQuikMenu'):
     if one and name=='DroidCoreQuikMenu':continue
-    d=app/name;d.mkdir();(d/(name+'.apk')).write_bytes((name+('-prior' if prior else '-fixture')).encode())
+    d=app/name;d.mkdir();(d/(name+'.apk')).write_bytes((name+('-prior' if prior or name=='DroidCoreQuikMenu' else '-fixture')).encode())
    if extra:(app/'DroidCoreServices'/'do-not-delete.txt').write_text('additional file')
   mounts=r/'mounts';mounts.write_text(f'{(mp if dynamic else by)}/system{actual} /system_root ext4 {mounted},relatime 0 0\n' if mounted else '')
   if pending is not None:
@@ -45,12 +46,12 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
   shim('id','echo 0');shim('blkid','echo unexpected blkid >&2; exit 1');shim('blockdev',f'case "$1" in --getro) echo {ro};; --setrw) exit {0 if setrw else 1};; esac')
   if bootctl:shim('bootctl',f'case "$1" in get-current-slot) echo {"1" if (slot or "_"+short)=="_b" else "0"};; get-snapshot-merge-status) echo {merge};; *) exit 1;; esac')
   shim('mount',f'printf "%s\\n" "$*" >> "{log}"');shim('umount','case "$1" in */metadata) rm -r "$1/ota";; esac');shim('chown','exit 0')
-  shim('chcon','case "$*" in *DroidCoreQuikMenu.apk*) exit 1;; esac' if stage_fail else 'exit 0')
+  shim('chcon','case "$*" in *DroidCoreServices.apk*) exit 1;; esac' if stage_fail else 'case "$*" in *additional_repos.json*) exit 1;; esac' if repo_fail else 'exit 0')
   if remove_fail:shim('mv','case "$1" in */DroidCoreQuikMenu) exit 1;; *) exec /usr/bin/mv "$@";; esac')
   script=r/'installer.sh'
   # Only test harness substitutes paths and regular fixture files for block nodes.
   test_src=src
-  if prior:
+  if prior or matching:
    for field,name in [('APPROVED_PREVIOUS_DCS','DroidCoreServices'),('APPROVED_PREVIOUS_QUIK','DroidCoreQuikMenu')]:
     test_src=test_src.replace(field+"=''",field+"='0000 "+hashlib.sha256((name+'-prior').encode()).hexdigest()+"'")
   script.write_text(test_src.replace('/dev/block',str(dev)).replace('/proc/mounts',str(mounts)).replace('/proc/cmdline',str(r/'cmdline')).replace('/proc/bootconfig',str(r/'bootconfig')).replace('[ -b ','[ -f '))
@@ -62,8 +63,13 @@ def run_case(label,slot='',dynamic=False,fs='ext4',ro='0',merge='none',flags=1,l
   after={str(f.relative_to(app)):f.read_bytes() for f in app.rglob('*') if f.is_file()}
   if mode=='preflight' or not expected:assert after==before,(label,after,before)
   elif mode=='remove':assert not after,(label,after)
-  else:assert set(after)=={'DroidCoreServices/DroidCoreServices.apk','DroidCoreQuikMenu/DroidCoreQuikMenu.apk'}
-  if mode=='preflight':assert not log.exists() or 'rw' not in log.read_text()
+  else:assert set(after)=={'DroidCoreServices/DroidCoreServices.apk'}
+  listed=repos.read_text() if repos.exists() else None
+  if mode=='preflight' or not expected:assert listed==repo_list,(label,listed)
+  elif mode=='remove':assert listed==(None if repo_list=='[]\n' else repo_list),(label,listed)
+  else:assert listed==(repo_list or '[]\n'),(label,listed)
+  assert (etc/'fdroid').exists()==(listed is not None),label
+  if mode=='preflight':assert not log.exists() or 'remount,rw' not in log.read_text() and ' rw' not in log.read_text()
   assert not any(p.name.startswith('.') for p in app.iterdir())
   print('PASS',label);count+=1
 run_case('legacy ext4 preflight')
@@ -116,6 +122,12 @@ run_case('removal refuses additional files',mode='remove',matching=True,extra=Tr
 run_case('second removal move fails and restores first',mode='remove',matching=True,remove_fail=True,expected=False)
 run_case('remove A/B dynamic ext4 matching',mode='remove',matching=True,slot='_a',dynamic=True)
 run_case('removal refuses EROFS',mode='remove',matching=True,fs='erofs',expected=False)
+run_case('install keeps the phone\'s own repository list',mode='install',repo_list='[1]\n')
+run_case('install again keeps the repository list',mode='install',matching=True,repo_list='[]\n')
+run_case('failed repository list rolls everything back',mode='install',matching=True,prior=True,repo_fail=True,expected=False)
+run_case('upgrade removes the old QuikMenu',mode='install',matching=True,prior=True)
+run_case('remove takes the repository list away',mode='remove',matching=True,repo_list='[]\n')
+run_case('remove keeps the phone\'s own repository list',mode='remove',matching=True,repo_list='[1]\n')
 print(count,'isolated installer simulations passed (not hardware tests).')
 # Recovery's message channel can be any number: TWRP on a Redmi 7 used 26. Android's shell rejects two digits
 # after ">&", but the shell running this test may not, so the source is checked as well as the behavior.

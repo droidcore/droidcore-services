@@ -71,6 +71,7 @@ public class LineageSetupTest {
         press(s, R.string.setup_start);
         press(s, R.string.next);
         press(s, R.string.setup_skip);
+        press(s, R.string.next);
         press(s, R.string.setup_continue);
         assertEquals(Activity.RESULT_OK, s.getResult().getResultCode());
     }
