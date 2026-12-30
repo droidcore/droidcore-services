@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Account server: an encrypted mailbox for DroidCore Messages. It passes sealed messages and photos between accounts and can't read them.
+
 ## 0.2.1
 
 ### Added

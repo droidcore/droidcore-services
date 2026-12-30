@@ -73,6 +73,27 @@ A command goes from `queued` to `delivered`, then `completed` or `failed` as the
 
 Enrollment accepts Android 11 (SDK 30) through SDK 37.
 
+## Chat
+
+Used by [DroidCore Messages](https://github.com/droidcore/messagecore). Contents are encrypted on the phones with Olm and Megolm, and the server never reads them. Users look like `@<account id>:droidcore`.
+
+| Request | Body | Credential |
+| --- | --- | --- |
+| `POST /v1/chat/enroll` | `device`, `label` | Session. Returns the chat token once |
+| `GET /v1/chat/devices` | | Session or chat token |
+| `POST /v1/chat/remove` | `device` | Session or chat token |
+| `POST /v1/chat/keys` | `device_keys`?, `one_time_keys`?, `fallback_keys`? | Chat token |
+| `POST /v1/chat/query` | `users`, at most 5 | Chat token |
+| `POST /v1/chat/claim` | `one_time_keys` | Chat token |
+| `POST /v1/chat/find` | `username` or `user` | Chat token |
+| `POST /v1/chat/block` | `user`, `blocked` | Chat token |
+| `POST /v1/chat/send` | `id`, `type`, `messages`, `ttl`? | Chat token. Repeating an `id` sends once |
+| `POST /v1/chat/sync` | `ack` | Chat token. Deletes events up to `ack`, returns the next ones |
+| `POST /v1/chat/files` | Encrypted file, `application/octet-stream` | Chat token. At most 12 MiB |
+| `GET /v1/chat/files/<file>` | | Chat token |
+
+An account has at most 5 chat phones and 250 MiB of files. Undelivered events and files are deleted after 30 days. A new account password signs every chat phone out.
+
 ## Limits
 
 | Action | Limit |
@@ -83,5 +104,8 @@ Enrollment accepts Android 11 (SDK 30) through SDK 37.
 | Corefind commands | 8 per 5 minutes |
 | Corefind codes and enrollment | 5 per 5 minutes |
 | Export | 10 per 5 minutes |
+| Chat messages | 600 per 5 minutes |
+| Chat searches, chat files | 60 per 5 minutes |
+| Chat phones | 10 per hour |
 
 An IPv6 client is counted per /64 network.

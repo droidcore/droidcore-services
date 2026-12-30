@@ -97,6 +97,8 @@
     <string name="event_session_revoked">Signed out a device</string>
     <string name="event_other_sessions_revoked">Signed out all other devices</string>
     <string name="event_password_changed">Password changed</string>
+    <string name="event_chat_phone_added">Phone added to chat</string>
+    <string name="event_chat_phone_removed">Phone removed from chat</string>
     <string name="event_username_changed">Username changed</string>
     <string name="event_store_ticket_created">Store ticket created</string>
     <string name="event_store_ticket_revoked">Store ticket revoked</string>

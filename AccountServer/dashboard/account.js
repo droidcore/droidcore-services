@@ -330,7 +330,7 @@ async function squareJpeg(file) {
 // --- Security ------------------------------------------------------------
 
 const ACTIVITY = {account_created: 'Account created', signed_in: 'Signed in', session_revoked: 'Signed out a device', other_sessions_revoked: 'Signed out all other devices',
-  password_changed: 'Password changed', username_changed: 'Username changed', store_ticket_created: 'Store ticket created', store_ticket_revoked: 'Store ticket revoked',
+  password_changed: 'Password changed', chat_phone_added: 'Phone added to chat', chat_phone_removed: 'Phone removed from chat', username_changed: 'Username changed', store_ticket_created: 'Store ticket created', store_ticket_revoked: 'Store ticket revoked',
   activation_ticket_created: 'Corefind activation code created', device_enrolled: 'Corefind turned on', device_removed: 'Corefind phone removed',
   device_ring_requested: 'Ring requested', device_lock_requested: 'Lock requested', device_end_lost_requested: 'End of lost mode requested',
   lost_mode_verified: 'Lost mode verified', unlock_token_created: 'Removal code created', unlock_token_used: 'Removal code used'};

@@ -28,7 +28,7 @@ The on-device tests open every screen, recreate it, and check target sizes, cont
 
 **Signed upgrade 0.2.0 to 0.2.1:** pass on Android 11 and 16, downgrade refused.
 
-**Not tested:** Android 7–10, 12–15 and 17; any physical phone; any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; the update flow against a published release.
+**Not tested:** Android 7–10, 12–15 and 17; any physical phone; any LineageOS build; TalkBack with a person using it; right-to-left layout; QR scanning with a real camera; battery use over a day; downloading and installing a published update (finding and verifying 0.2.1 from 0.2.0 works on Android 11).
 
 ## Server and website
 

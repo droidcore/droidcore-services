@@ -28,6 +28,8 @@ final class ServerList {
             case "session_revoked": text = R.string.event_session_revoked; break;
             case "other_sessions_revoked": text = R.string.event_other_sessions_revoked; break;
             case "password_changed": text = R.string.event_password_changed; break;
+            case "chat_phone_added": text = R.string.event_chat_phone_added; break;
+            case "chat_phone_removed": text = R.string.event_chat_phone_removed; break;
             case "username_changed": text = R.string.event_username_changed; break;
             case "store_ticket_created": text = R.string.event_store_ticket_created; break;
             case "store_ticket_revoked": text = R.string.event_store_ticket_revoked; break;
