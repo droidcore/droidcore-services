@@ -1,0 +1,10 @@
+<resources>
+    <color name="dc_bg">#101411</color>
+    <color name="dc_surface">#1C211D</color>
+    <color name="dc_field">#1C211D</color>
+    <color name="dc_text">#E1E3DE</color>
+    <color name="dc_secondary">#C1C9C0</color>
+    <color name="dc_primary">#86DFA4</color>
+    <color name="dc_on_primary">#00391B</color>
+    <color name="dc_error">#FFB4AB</color>
+</resources>

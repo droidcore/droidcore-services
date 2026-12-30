@@ -1,5 +1,15 @@
-# DroidCore QuikMenu 0.2.0
+# DroidCore QuikMenu 0.3.0
 
-Native optional-package planning and Android settings companion. Build with JDK 17, Android SDK 35 and ./gradlew :app:packageRelease. DCS and QuikMenu must use the same release certificate for the signature-protected companion provider.
+A small companion app: a shortcut to DroidCore Settings, shortcuts to two Android settings screens, instructions for restarting into recovery or fastboot, and an optional installation plan saved as JSON.
 
-Can open DCS Settings, show device/profile status, open developer options and export an optional package install plan. The plan is never silently executed; optional Magisk/microG/MindTheGapps install and recovery/bootloader operations require a separate supported procedure. No third-party APKs, root or firmware are bundled.
+QuikMenu never downloads or installs anything. The plan is a note for you to follow, and no third-party APKs, root tools or firmware are included.
+
+It uses Android's own preference screens and the colors from [DESIGN.md](../DESIGN.md).
+
+## Build
+
+JDK 17 and Android SDK 35:
+
+    ./gradlew :app:testDebugUnitTest :app:packageRelease
+
+QuikMenu and DroidCore Services must be signed with the same key. Otherwise Android does not let QuikMenu read the DroidCore version and name.

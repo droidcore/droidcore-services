@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="@string/core">
+        <Preference android:key="core" android:title="@string/core_settings" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/shortcuts">
+        <Preference android:key="developer" android:title="@string/developer_options" />
+        <Preference android:key="device" android:title="@string/device_information" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/restart">
+        <Preference android:key="recovery" android:title="@string/recovery" android:summary="@string/restart_summary" />
+        <Preference android:key="bootloader" android:title="@string/fastboot" android:summary="@string/restart_summary" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/plan">
+        <ListPreference android:key="services" android:title="@string/plan_services" android:summary="%s" android:defaultValue="NONE" android:entries="@array/services_names" android:entryValues="@array/services_values" />
+        <SwitchPreference android:key="magisk" android:title="@string/plan_magisk" android:summary="@string/plan_magisk_summary" android:defaultValue="false" />
+        <Preference android:key="export" android:title="@string/plan_export" android:summary="@string/plan_export_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

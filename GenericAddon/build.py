@@ -1,8 +1,11 @@
 """Package original generic release candidates; no device serials or firmware images."""
-import argparse,hashlib,stat,zipfile
+import argparse,hashlib,re,stat,zipfile
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--version',required=True);p.add_argument('--dcs',required=True,type=Path);p.add_argument('--quik',required=True,type=Path);p.add_argument('--out',required=True,type=Path);p.add_argument('--previous',type=Path);p.add_argument('--previous-quik',type=Path);a=p.parse_args()
 root=Path(__file__).resolve().parent
+gradle=(root.parent/'DCS/app/build.gradle').read_text()
+code=re.search(r'versionCode\s+(\d+)',gradle)[1]
+assert re.search(r"versionName\s+'([^']+)'",gradle)[1]==a.version,'DCS versionName does not match this package'
 apps={'DroidCoreServices':a.dcs.read_bytes(),'DroidCoreQuikMenu':a.quik.read_bytes()}
 def sums(files):return ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name,data in files.items()).encode()
 def write(z,name,data,executable=False):
@@ -26,7 +29,7 @@ for mode in ('preflight','install','remove'):
  with zipfile.ZipFile(path) as z:assert z.testzip() is None
 payload={f'system/app/{name}/{name}.apk':data for name,data in apps.items()}
 with zipfile.ZipFile(a.out/f'{base}-v{a.version}-systemless.zip','w') as z:
- write(z,'module.prop',f'id=droidcore_generic\nname=DroidCore Generic (systemless)\nversion={a.version}\nversionCode=17\nauthor=DroidCore Project\ndescription=Fresh release for existing Magisk on LineageOS 18-24; no firmware writes.\n'.encode())
+ write(z,'module.prop',f'id=droidcore_generic\nname=DroidCore Generic (systemless)\nversion={a.version}\nversionCode={code}\nauthor=DroidCore Project\ndescription=Fresh release for existing Magisk on LineageOS 18-24; no firmware writes.\n'.encode())
  write(z,'customize.sh',(root/'src/module-customize.sh').read_bytes(),True)
  write(z,'SHA256SUMS',sums(payload))
  for name,data in payload.items():write(z,name,data)

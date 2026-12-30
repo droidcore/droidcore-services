@@ -1,0 +1,13 @@
+<resources>
+    <color name="dc_bg">#FBFDF8</color>
+    <color name="dc_surface">#EFF2EC</color>
+    <color name="dc_field">#EFF2EC</color>
+    <color name="dc_text">#191D1A</color>
+    <color name="dc_secondary">#414942</color>
+    <color name="dc_primary">#176C3E</color>
+    <color name="dc_on_primary">#FFFFFF</color>
+    <color name="dc_error">#BA1A1A</color>
+    <!-- Android 7 and 8.0 cannot draw dark navigation buttons. -->
+    <color name="dc_nav">#000000</color>
+    <color name="icon_background">#11151C</color>
+</resources>

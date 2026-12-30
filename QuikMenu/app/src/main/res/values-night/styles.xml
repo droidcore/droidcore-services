@@ -1,0 +1,19 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="android:style/Theme.Material">
+        <item name="android:colorPrimary">@color/dc_bg</item>
+        <item name="android:colorAccent">@color/dc_primary</item>
+        <item name="android:colorBackground">@color/dc_bg</item>
+        <item name="android:windowBackground">@color/dc_bg</item>
+        <item name="android:textColorPrimary">@color/dc_text</item>
+        <item name="android:textColorSecondary">@color/dc_secondary</item>
+        <item name="android:actionBarStyle">@style/Bar</item>
+        <item name="android:statusBarColor">@color/dc_bg</item>
+        <item name="android:navigationBarColor">@color/dc_nav</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Bar" parent="android:style/Widget.Material.ActionBar.Solid">
+        <item name="android:elevation">0dp</item>
+        <item name="android:background">@color/dc_bg</item>
+    </style>
+</resources>
