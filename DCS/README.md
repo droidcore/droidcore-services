@@ -18,7 +18,7 @@ See [account server](../AccountServer/) and [generic builds](../GenericAddon/). 
 
 Public release builds can check for updates in **DroidCore Settings → DroidCore updates**. Automatic daily checks are opt-in and notify the owner; they never install in the background. The client lists public GitHub releases without credentials, validates a release-key-signed `dcs-update.json`, rejects rollback and mismatched tags, checks the exact APK SHA-256, package identity, version code and installed release signer, and hands only that verified APK to Android's confirmation UI. The system partition is never rewritten by this updater. Private/debug signers cannot receive public updates. The currently published v0.1.0 requires a one-time compatible update before it gains this feature. Android installation and notification behavior need physical validation.
 
-Local tests: compile `app/src/main/java/online/bindb/droidcore/dcs/UpdateTrust.java` and `checks/UpdateTrustTest.java` using JDK 17; run `UpdateTrustTest`.
+Tests: `./gradlew :app:testDebugUnitTest` runs the unit tests. `./gradlew :app:connectedDebugAndroidTest` runs the on-device tests; use an unlocked emulator, because they clear the DroidCore sign-in and Corefind enrollment on the target.
 
 ## Selfdestruct
 

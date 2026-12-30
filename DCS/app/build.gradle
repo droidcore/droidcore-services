@@ -17,7 +17,10 @@ android {
         release { minifyEnabled false }
         debug {
             // Only for tests against a local server: -PstagingApi=http://10.0.2.2:8799/droidcore-account
-            if (project.hasProperty('stagingApi')) buildConfigField 'String', 'ACCOUNT_API', "\"${project.stagingApi}\""
+            if (project.hasProperty('stagingApi')) {
+                buildConfigField 'String', 'ACCOUNT_API', "\"${project.stagingApi}\""
+                sourceSets.debug.res.srcDirs = ['src/staging/res']
+            }
         }
     }
 }
