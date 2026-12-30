@@ -1,7 +1,8 @@
 # Invoked by the static recovery updater. User-data and boot partitions are never written.
 set -eu
 OUT="$1"; WORK="$2"; MODE="$3"
-ui() { printf 'ui_print %s\nui_print\n' "$*" >&"$OUT" 2>/dev/null || echo "$*"; }
+# TWRP hands over numbers such as 26, and Android's shell only accepts one digit after >&.
+ui() { printf 'ui_print %s\nui_print\n' "$*" 2>/dev/null >> "/proc/self/fd/$OUT" || echo "$*"; }
 fail() { ui "ERROR: $*"; exit 1; }
 SELF=0; MOUNT=''; A=''; RW=0; SETRW=0; STAGE=''; BACK=''; NEW=''; SUCCESS=0
 NAMES='DroidCoreServices DroidCoreQuikMenu'

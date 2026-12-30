@@ -8,6 +8,7 @@
 
 ### Fixed
 - **The recovery packages work in TWRP, OrangeFox and Lineage Recovery.** They stopped with "Recovery missing blkid" in all three. They also stopped when recovery had already mounted the system, and on A/B phones whose recovery has no `bootctl`.
+- The recovery packages of 0.2.1 and 0.2.2 were replaced later on 2026-12-30. The first ones stopped with "error 1" in TWRP and Lineage Recovery. The apps are unchanged.
 - The installer upgrades from every published version, not only the last one.
 - On Android 10 the lost mode page now turns the display on, and closes when lost mode ends.
 

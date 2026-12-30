@@ -117,3 +117,14 @@ run_case('second removal move fails and restores first',mode='remove',matching=T
 run_case('remove A/B dynamic ext4 matching',mode='remove',matching=True,slot='_a',dynamic=True)
 run_case('removal refuses EROFS',mode='remove',matching=True,fs='erofs',expected=False)
 print(count,'isolated installer simulations passed (not hardware tests).')
+# Recovery's message channel can be any number: TWRP on a Redmi 7 used 26. Android's shell rejects two digits
+# after ">&", but the shell running this test may not, so the source is checked as well as the behavior.
+source=Path(__file__).resolve().parents[1]/'src'
+for name in('install.sh','update-binary'):assert '>&"$' not in (source/name).read_text(),name
+with tempfile.TemporaryDirectory() as folder:
+  script=Path(folder)/'update-binary';script.write_text((source/'update-binary').read_text().split('command -v unzip')[0])
+  reader,writer=os.pipe();os.dup2(writer,26);os.close(writer)
+  result=subprocess.run(['sh',str(script),'3','26','none.zip'],pass_fds=(26,),capture_output=True,text=True,timeout=10);os.close(26)
+  with os.fdopen(reader) as channel:text=channel.read()
+  assert result.returncode==0 and text.startswith('ui_print DroidCore Services') and not result.stderr,(result,text)
+print('PASS two-digit message channel')

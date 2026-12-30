@@ -60,9 +60,13 @@ Firefox and Safari were not tested.
 
 Checked: preflight, install, install again, upgrade from 0.1.1 and 0.2.1, remove, wrong removal package, system already mounted read-only or writable, state of mounts afterwards, file labels and a filesystem check. A pending system update, enabled verification (new and old kind) and a locked bootloader were refused without changes. Logical partitions were simulated with a read-only disk.
 
+**Correction, 2026-12-30:** the first 0.2.2 packages failed on a real Redmi 7 with "error 1" in TWRP 3.7.1. Recovery handed over message channel 26, and the virtual machine had only used one-digit numbers. The packages were fixed and replaced. With channel 26 they pass preflight, install, install again and remove in TWRP 3.7.1, OrangeFox R11.1_3 and Lineage Recovery 24 on LineageOS 17.1 and 21, and in TWRP or Lineage Recovery on 18.1, 19.1, 20 and 24. The other results in the table were not repeated with channel 26.
+
+**On a phone:** Redmi 7 (onclite), TWRP 3.7.1, LineageOS 21.0: preflight and install of 0.2.2 pass, the installed files match the release and have the right owner, mode and label, and Android starts. The app itself has not been tested on the phone yet.
+
 **Simulated:** 57 cases pass, including unknown layouts, foreign files and failed writes with rollback.
 
-**Not tested:** flashing on a phone, the recoveries' own screens and signature prompt, starting LineageOS after an install, and the Magisk module and ROM package.
+**Not tested:** other phones, removal and upgrades on a phone, the signature prompt of Lineage Recovery, and the Magisk module and ROM package.
 
 ## Measurements
 

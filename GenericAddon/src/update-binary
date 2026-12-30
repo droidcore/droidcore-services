@@ -4,7 +4,8 @@ set -eu
 [ "$#" -ge 3 ] || exit 1
 OUT="$2"; ZIP="$3"
 case "$OUT" in ''|*[!0-9]*) exit 1;; esac
-ui() { printf 'ui_print %s\nui_print\n' "$*" >&"$OUT"; }
+# TWRP hands over numbers such as 26, and Android's shell only accepts one digit after >&.
+ui() { printf 'ui_print %s\nui_print\n' "$*" 2>/dev/null >> "/proc/self/fd/$OUT" || echo "$*"; }
 ui 'DroidCore Services @VERSION@'
 ui 'Generic Release Installer (@MODE@)'
 ui 'Device ID unrestricted; hardware/layout preflight required.'
