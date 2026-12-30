@@ -7,9 +7,8 @@ Nothing here publishes or flashes anything. Both need the owner's approval.
 | Channel | Built with | Signing | Who gets it |
 | --- | --- | --- | --- |
 | Main | `GenericAddon/build.sh --release` | Release app key and release recovery key | Public |
-| Private beta (PDB) | `LineageAddon/build.sh --pdb` | Preview keys | Only devices listed in a local `dev.txt` |
 
-`LineageAddon/build.sh` without an option asks which channel to build. The scripts refuse debug-signed apps and preview keys in a public package.
+PDB was retired on 2026-12-30. `LineageAddon/build.sh` without an option builds the main generic release. The scripts reject PDB options, debug-signed apps and preview keys in a public package.
 
 ## Build the public packages
 
@@ -32,7 +31,7 @@ Nothing here publishes or flashes anything. Both need the owner's approval.
     sha256sum -c SHA256SUMS
     openssl x509 -in DroidCore-Generic-OTA-public.x509.pem -pubkey -noout > /tmp/ota.pub
     openssl dgst -sha256 -verify /tmp/ota.pub -signature SHA256SUMS.sig SHA256SUMS
-    apksigner verify --print-certs DroidCoreServices-v0.2.0.apk
+    apksigner verify --print-certs DroidCoreServices-vX.Y.Z.apk
 
 The app signer must be `d3de2bef394be249c6ec67a48976adf2d937a8412953e4ade6de0638972d2b98`.
 
@@ -49,9 +48,9 @@ After approval, create the GitHub release `vX.Y.Z` with the packages, `DroidCore
 
 **Roll back** by restoring the previous code and restarting. The database does not need to be restored, because schema changes only add tables. Deploy the server before publishing the app.
 
-## Move between channels
+## Migrate from a retired PDB installation
 
-Private and public builds have different signers, so Android will not update one into the other. In DroidCore, choose DroidCore Services → Remove DroidCore → Disconnect this phone. Then remove the old build with its own removal package, or uninstall it if it is an ordinary app, and install the other channel. The online account is kept. Sign in and turn on Corefind again.
+Private and public builds have different signers, so Android will not update one into the other. In DroidCore, choose DroidCore Services → Remove DroidCore → Disconnect this phone. Then remove the old build with its own removal package, or uninstall it if it is an ordinary app, and install the main release. The online account is kept. Sign in and turn on Corefind again.
 
 ## Roll back the app
 
