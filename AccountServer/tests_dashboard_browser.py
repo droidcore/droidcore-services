@@ -102,6 +102,19 @@ def run(page, url, root, app):
     assert cookie['httpOnly'] and cookie['secure'] and cookie['sameSite'] == 'Strict' and cookie['expires'] > 0
     assert page.evaluate('document.cookie + JSON.stringify(localStorage) + JSON.stringify(sessionStorage)') == '{}{}'
 
+    # Behind an origin proxy that lacks the newer routes, the rest of the page still works.
+    newer = lambda link: link.endswith(('/v1/sessions', '/v1/account/activity'))
+    page.route(newer, lambda route: route.fulfill(status=404, json={'error': 'Not found.'}))
+    page.reload()
+    expect(page.locator('#overview-rows')).to_contain_text('1 phone, 1 online')
+    tab('Security')
+    expect(page.locator('#sessions-list')).to_contain_text('Not available')
+    expect(page.locator('#activity-list')).to_contain_text('Not available')
+    expect(notice).to_be_hidden()
+    page.unroute(newer)
+    tab('Overview')
+    errors[:] = [e for e in errors if '404' not in e]
+
     # Every tab is a real address: reload, back and old links work.
     for width, height, size in ((1280, 900, 'desktop'), (390, 844, 'mobile')):
         page.set_viewport_size({'width': width, 'height': height})

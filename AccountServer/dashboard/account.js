@@ -82,6 +82,9 @@ async function api(path, body) {
   throw error;
 }
 
+/** An origin proxy that is older than this page answers 404 for newer routes. */
+const unlessMissing = e => { if (e.status === 404) return null; throw e; };
+
 /** Run one form action: no double submits, and errors next to the form. */
 function onSubmit(form, run) {
   form.addEventListener('submit', async event => {
@@ -268,12 +271,12 @@ function showProfile(data) {
 const count = (n, one, many) => n === 1 ? '1 ' + one : n + ' ' + many;
 async function loadOverview() {
   const session = signedIn;
-  const [sessions, devices, status] = await Promise.all([api('sessions'), api('corefind/devices'), api('store/status')]);
+  const [sessions, devices, status] = await Promise.all([api('sessions').catch(unlessMissing), api('corefind/devices'), api('store/status')]);
   if (session !== signedIn) return;
   const online = devices.devices.filter(d => d.online).length;
   const lost = devices.devices.filter(d => d.lost_mode).length;
   const rows = [
-    ['security', 'Security', 'Signed in on ' + count(sessions.sessions.length, 'device', 'devices')],
+    ['security', 'Security', sessions ? 'Signed in on ' + count(sessions.sessions.length, 'device', 'devices') : 'Password and signed-in devices'],
     ['devices', 'Devices', !devices.devices.length ? 'No phones use Corefind' : count(devices.devices.length, 'phone', 'phones') + ', ' + online + ' online' + (lost ? ', ' + lost + ' in lost mode' : '')],
     ['store', 'Store', !status.available ? 'No private catalog assigned' : status.active ? 'Private catalog active' : 'Private catalog ready to activate']];
   if (!changed('overview', rows)) return;
@@ -335,8 +338,15 @@ const ACTIVITY_DETAIL = {web: 'Website', android: 'Android'};
 
 async function loadSecurity() {
   const session = signedIn;
-  const [{sessions}, {events}] = await Promise.all([api('sessions'), api('account/activity')]);
+  const [known, activity] = await Promise.all([api('sessions').catch(unlessMissing), api('account/activity').catch(unlessMissing)]);
   if (session !== signedIn) return;
+  if (!known || !activity) {
+    $('revoke-others').hidden = true;
+    $('sessions-list').removeAttribute('aria-busy');
+    for (const list of ['sessions-list', 'activity-list']) $(list).replaceChildren(el('p', 'muted', 'Not available right now.'));
+    return;
+  }
+  const {sessions} = known, {events} = activity;
   $('revoke-others').hidden = sessions.length < 2;
   $('sessions-list').removeAttribute('aria-busy');
   if (changed('sessions', sessions)) $('sessions-list').replaceChildren(...sessions.map(sessionRow));
