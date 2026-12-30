@@ -18,10 +18,9 @@ Corefind requires explicit device enrollment, separately hashed device tokens, c
 
 ## Local tests
 
-    for test in tests.py tests_store.py tests_origin_store.py tests_dashboard.py tests_ticket_races.py tests_browser_cookie.py tests_corefind.py tests_lost_mode.py tests_activation.py tests_lost_contact.py tests_qr_roundtrip.py tests_selfdestruct.py; do
-      python "$test" || exit 1
-    done
-    # Optional real Chromium UI test (requires chromium, Node.js and Linux nice/ionice)
-    python tests_dashboard_browser.py
+    pip install playwright && playwright install chromium   # browser suite only
+    for test in tests*.py; do python "$test" || exit 1; done
 
-All test fixtures are synthetic. Do not use production account passwords or device tokens in tests. No production service configuration, databases, grants, or credentials are included.
+`tests_dashboard_browser.py` drives the real website. Optional variables: `SCREENSHOT_DIR`, `COLOR_SCHEME=dark`, `CHROMIUM` for an installed browser, and `AXE_JS` for a copy of axe-core.
+
+All data is invented. Never use production accounts or tokens. Settings are listed in [.env.example](../.env.example), the routes in [API.md](../API.md) and deployment in [RELEASE.md](../RELEASE.md).
