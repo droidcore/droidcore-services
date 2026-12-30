@@ -1,46 +1,113 @@
 package online.bindb.droidcore.dcs;
 
 import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.PersistableBundle;
-import android.widget.Toast;
+import android.net.Uri;
+import android.text.format.DateUtils;
+import org.json.JSONArray;
 import org.json.JSONObject;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-/** Account-bound repository activation. Store tickets are shown once and never stored or logged by DCS. */
+/** The public repository for everyone, and the private catalog for signed-in people. */
 public final class StoreActivity extends SettingsPage {
-    private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private AccountStore account;private JSONObject status,terms;private String freshTicket,problem;private boolean busy;
-    @Override public void onCreate(Bundle b){super.onCreate(b);account=new AccountStore(this);render();if(account.active())refresh();}
-    @Override public void onResume(){super.onResume();if(account!=null){if(!account.active()){freshTicket=null;status=null;terms=null;render();}else refresh();}}
-    @Override protected void onDestroy(){super.onDestroy();freshTicket=null;worker.shutdownNow();}
-    private JSONObject request(String path,JSONObject body)throws Exception{return AccountApi.request(AccountApi.BASE_URL,path,body,account.token());}
-    private void updateStatus(JSONObject next){status=next;if(!next.optBoolean("active_current_session",next.optBoolean("active")))freshTicket=null;}
-    private void refresh(){run(()->{updateStatus(request("/v1/store/status",null));terms=request("/v1/store/terms",null);});}
-    private void render(){page("DroidCore Store");description("DroidCore Base is public. Activate your private Store separately if needed.");
-        section("Public base mirror");row("store","DroidCore Base","DroidCore Services only · no login",()->copy("Public DroidCore mirror",SetupActivity.BASE_REPO,false));row("privacy","Repository fingerprint",SetupActivity.BASE_FINGERPRINT,()->copy("DroidCore Base fingerprint",SetupActivity.BASE_FINGERPRINT,false));
-        section("Private Store");
-        if(!account.active()){section("Your account");row("account","Sign in to DroidCore","An active account is required.",()->startActivity(new Intent(this,AccountActivity.class)));return;}
-        if(problem!=null)add(body,text(problem,14,R.color.dc_error),16);
-        if(busy){description("Connecting…");return;}
-        if(status==null||terms==null){button("Refresh",true,this::refresh);return;}
-        section("Repository access");
-        if(!status.optBoolean("available")){row("store","Catalog unavailable","No catalog is assigned to this account yet.",null);button("Refresh",false,this::refresh);return;}
-        boolean active=status.optBoolean("active");row("store",active?"Activated":"Not activated",active?"A Store ticket is active on your account":"Accept the Store terms to generate a ticket.",null);
-        if(freshTicket!=null){section("Your Store ticket");row("device","Repository URL",status.optString("repo_url"),()->copy("DroidCore repository URL",status.optString("repo_url"),false));row("account","Username","droidcore",()->copy("DroidCore repository username","droidcore",false));button("Copy F-Droid repo URL",true,()->copy("Private F-Droid repository URL", "https://droidcore:"+freshTicket+"@bindb.online/droidcore-account/repo/",true));button("Copy Store ticket",false,()->copy("DroidCore Store ticket",freshTicket,true));description("Paste the private URL directly into F-Droid’s Add repository field. If your client has separate credentials, use droidcore and your Store ticket. Do not share either the URL or ticket.");row("privacy","Verify repository fingerprint","8A:EF:FF:2C:04:69:F7:73:04:80:18:FA:FA:6C:64:91:88:E2:90:70:C7:F1:FF:D8:64:EB:58:4E:83:47:45:AB",()->copy("DroidCore preview fingerprint","8A:EF:FF:2C:04:69:F7:73:04:80:18:FA:FA:6C:64:91:88:E2:90:70:C7:F1:FF:D8:64:EB:58:4E:83:47:45:AB",false));}
-        if(active){description("Only one active Store ticket is allowed per account. Revoke the current ticket before generating a replacement.");button("Revoke Store ticket",false,()->new AlertDialog.Builder(this).setTitle("Revoke Store ticket?").setMessage("This revokes Store access for the ticket on all devices using it. Installed apps are not removed.").setNegativeButton("Cancel",null).setPositiveButton("Revoke",(d,w)->run(()->{request("/v1/store/revoke",new JSONObject());freshTicket=null;updateStatus(request("/v1/store/status",null));})).show());}
-        else button("Generate Store ticket",true,this::acceptTerms);
-        button("Refresh status",false,this::refresh);
+    static final String BASE_REPO = "https://bindb.online/droidcore-account/repo/base/repo";
+    static final String BASE_FINGERPRINT = "18BB0D66124EDFD3A4A0A3482A87063808090A1C4E47BE121F8BCCECB3DCE408";
+    private static final String PRIVATE_REPO = "https://bindb.online/droidcore-account/repo";
+    private static final String PRIVATE_FINGERPRINT = "8AEFFF2C0469F773048018FAFA6C649188E29070C7F1FFD864EB584E834745AB";
+
+    /** The new ticket lives only here, in memory, until the screen closes. */
+    private static final class Model { JSONObject status, terms; String ticket; }
+    private Model m() { return model(Model::new); }
+
+    @Override protected void onStart() {
+        super.onStart();
+        if (new AccountStore(this).active()) load("load", null);
     }
-    private void acceptTerms(){if(terms==null||busy||status==null||status.optBoolean("active"))return;new AlertDialog.Builder(this).setTitle("DroidCore Store terms").setMessage(terms.optString("text")+"\n\nTerms version: "+terms.optString("version")).setNegativeButton("Cancel",null).setPositiveButton("Accept & generate ticket",(d,w)->run(()->{JSONObject next=request("/v1/store/activate",new JSONObject().put("accepted",true).put("terms_version",terms.getString("version")));String key=next.optString("ticket",next.optString("auth_key"));if(!key.matches("dc_repo_[A-Za-z0-9_-]{43}"))throw new IllegalStateException("Invalid Store ticket");freshTicket=key;updateStatus(request("/v1/store/status",null));})).show();}
-    private void copy(String label,String value,boolean sensitive){if(value==null||value.isEmpty())return;ClipboardManager manager=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);ClipData clip=ClipData.newPlainText(label,value);if(sensitive&&Build.VERSION.SDK_INT>=33){PersistableBundle data=new PersistableBundle();data.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);clip.getDescription().setExtras(data);}manager.setPrimaryClip(clip);Toast.makeText(this,"Copied",Toast.LENGTH_SHORT).show();}
-    interface Job{void run()throws Exception;}
-    private void run(Job task){if(busy)return;busy=true;problem=null;render();worker.execute(()->{String error=null;try{task.run();}catch(AccountApi.ApiError e){if(e.status==401&&account.active()){account.clear();CoreProvider.changed(this);freshTicket=null;}else if(e.status==409&&account.active()){try{updateStatus(request("/v1/store/status",null));}catch(Exception ignored){}}error=e.getMessage();}catch(Exception e){error="Could not connect to Store securely. Check your internet connection.";}String message=error;runOnUiThread(()->{if(isDestroyed()||isFinishing())return;busy=false;problem=message;render();});});}
+    private interface Change { String run(AccountStore account) throws Exception; }
+    private void load(String tag, Change change) {
+        Model m = m();
+        String unexpected = getString(R.string.store_unexpected);
+        run(tag, () -> {
+            AccountStore account = new AccountStore(this);
+            String ticket = change == null ? null : change.run(account);
+            JSONObject status = account.call("/v1/store/status", null);
+            if (!PRIVATE_REPO.equals(status.optString("repo_url").replaceAll("/$", "")) || !"droidcore".equals(status.optString("repo_username"))) throw new IllegalArgumentException(unexpected);
+            JSONObject terms = account.call("/v1/store/terms", null);
+            return () -> {
+                m.status = status;
+                m.terms = terms;
+                if (ticket != null) m.ticket = ticket;
+                else if (!status.optBoolean("active_current_session")) m.ticket = null;
+            };
+        });
+    }
+
+    @Override protected void build() {
+        category(R.string.store_private);
+        if (!new AccountStore(this).active()) {
+            m().status = null;
+            m().ticket = null;
+            row(R.string.sign_in, getString(R.string.store_sign_in), () -> open(AccountActivity.class));
+        } else if (m().status == null) {
+            if (failed()) secondary(R.string.try_again, () -> load("load", null));
+            else paragraph(R.string.loading);
+        } else {
+            privateCatalog(m());
+        }
+        publicRepository(this);
+        category(R.string.store_updates);
+        paragraph(R.string.store_updates_hint);
+    }
+
+    private void privateCatalog(Model m) {
+        JSONArray tickets = m.status.optJSONArray("tickets");
+        int count = tickets == null ? 0 : tickets.length();
+        boolean available = m.status.optBoolean("available");
+        info(R.string.store_status, getString(!available ? R.string.store_unassigned : count > 0 ? R.string.store_active : R.string.store_ready));
+        if (available && count == 0) row(R.string.store_activate, getString(R.string.store_activate_summary), () -> acceptTerms(m));
+        if (m.ticket != null) {
+            category(R.string.store_connect);
+            paragraph(R.string.store_connect_hint);
+            primary(R.string.store_copy_address, () -> copy(R.string.store_address, "https://droidcore:" + m.ticket + "@" + PRIVATE_REPO.substring(8) + "/?fingerprint=" + PRIVATE_FINGERPRINT, true));
+        }
+        if (count == 0) return;
+        category(R.string.store_tickets);
+        for (int n = 0; n < count; n++) {
+            JSONObject t = tickets.optJSONObject(n);
+            String id = t.optString("id");
+            row(0, getString(t.optBoolean("current_session") ? R.string.ticket_here : R.string.ticket_elsewhere),
+                getString(R.string.ticket_expires, DateUtils.formatDateTime(this, t.optLong("expires") * 1000, DateUtils.FORMAT_SHOW_DATE)),
+                () -> confirm(R.string.ticket_question, getString(R.string.ticket_message), R.string.ticket_revoke, () -> load("revoked", account -> {
+                    account.call("/v1/store/keys/revoke", new JSONObject().put("id", id));
+                    return null;
+                })));
+        }
+        paragraph(R.string.store_tickets_hint);
+    }
+    private void acceptTerms(Model m) {
+        String version = m.terms.optString("version"), unexpected = getString(R.string.store_unexpected);
+        present(new AlertDialog.Builder(this).setTitle(R.string.store_terms).setMessage(m.terms.optString("text"))
+            .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.store_accept, (d, w) -> load("activated", account -> {
+                JSONObject next = account.call("/v1/store/activate", new JSONObject().put("accepted", true).put("terms_version", version));
+                String ticket = next.optString("ticket", next.optString("auth_key"));
+                if (!ticket.matches("dc_repo_[A-Za-z0-9_-]{43}")) throw new IllegalArgumentException(unexpected);
+                return ticket;
+            })).create());
+    }
+    @Override protected void onDone(String tag, boolean ok) {
+        if (ok && tag.equals("revoked")) toast(R.string.ticket_revoked);
+        if (ok && tag.equals("activated")) toast(R.string.store_activated);
+        // Another device may have activated or revoked first, so show what is true now.
+        if (!ok && !tag.equals("load") && !new AccountStore(this).active()) render();
+    }
+
+    static void publicRepository(SettingsPage page) {
+        page.category(R.string.store_public);
+        page.row(R.string.store_add_public, page.getString(R.string.store_add_public_summary), () -> {
+            Intent add = new Intent(Intent.ACTION_VIEW, Uri.parse(BASE_REPO.replace("https://", "fdroidrepos://") + "?fingerprint=" + BASE_FINGERPRINT));
+            if (add.resolveActivity(page.getPackageManager()) != null) page.open(add);
+            else page.confirm(R.string.store_no_client, page.getString(R.string.store_no_client_message), R.string.store_copy_address, () -> copyPublic(page));
+        });
+        page.row(R.string.store_copy_address, BASE_REPO, () -> copyPublic(page));
+    }
+    private static void copyPublic(SettingsPage page) { page.copy(R.string.store_address, BASE_REPO + "?fingerprint=" + BASE_FINGERPRINT, false); }
 }

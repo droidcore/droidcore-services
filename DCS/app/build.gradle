@@ -6,11 +6,25 @@ android {
         applicationId 'online.bindb.droidcore.dcs'
         minSdk 24
         targetSdk 35
-        versionCode 17
-        versionName '0.1.2'
+        versionCode 18
+        versionName '0.2.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        buildConfigField 'String', 'ACCOUNT_API', '"https://bindb.online/droidcore-account"'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release { minifyEnabled false }
+        debug {
+            // Only for tests against a local server: -PstagingApi=http://10.0.2.2:8799/droidcore-account
+            if (project.hasProperty('stagingApi')) buildConfigField 'String', 'ACCOUNT_API', "\"${project.stagingApi}\""
+        }
+    }
 }
-dependencies { implementation "com.google.zxing:core:3.5.3" }
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+}

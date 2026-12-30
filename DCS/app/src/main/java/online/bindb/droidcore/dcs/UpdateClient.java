@@ -62,7 +62,7 @@ final class UpdateClient {
             }
             if(!manifest||!sig||!apk)continue;
             byte[] data=read(REPO+tag+"/dcs-update.json",16384),signature=read(REPO+tag+"/dcs-update.sig",4096);
-            if(!UpdateTrust.verify(data,signature))throw new SecurityException("Release signature verification failed");
+            if(!UpdateTrust.verify(data,signature))throw new IllegalArgumentException("The release signature is not valid. Nothing was installed.");
             JSONObject m=new JSONObject(new String(data,StandardCharsets.UTF_8));Candidate found=new Candidate(tag,m);
             if(m.optInt("schema")!=1||!UpdateTrust.validCandidate(tag,found.version,found.code,current,m.optString("package"),found.name,found.size,found.hash))continue;
             if(best==null||found.code>best.code)best=found;
@@ -71,14 +71,14 @@ final class UpdateClient {
     static File download(Context c,Candidate candidate)throws Exception {
         if(!releaseSigned(c)||candidate.code<=current(c))throw new SecurityException("Update channel or version mismatch");
         byte[] apk=read(REPO+candidate.tag+"/"+candidate.name,(int)candidate.size);
-        if(apk.length!=candidate.size||!UpdateTrust.sha256(apk).equals(candidate.hash))throw new SecurityException("APK checksum mismatch");
+        if(apk.length!=candidate.size||!UpdateTrust.sha256(apk).equals(candidate.hash))throw new IllegalArgumentException("The download does not match the signed release. Nothing was installed.");
         File dir=new File(c.getCacheDir(),"verified-update");if(!dir.exists()&&!dir.mkdirs())throw new IOException("Cannot create update cache");
         File dest=new File(dir,APK),temp=File.createTempFile("dcs-",".apk",dir);
         try {
             try(FileOutputStream out=new FileOutputStream(temp)){out.write(apk);out.getFD().sync();}
             PackageInfo p=c.getPackageManager().getPackageArchiveInfo(temp.getAbsolutePath(),flags());
             long code=p==null?-1:Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;
-            if(p==null||!c.getPackageName().equals(p.packageName)||code!=candidate.code||!candidate.version.equals(p.versionName)||!UpdateTrust.APP_SIGNER.equals(signer(p)))throw new SecurityException("APK package, version or signer mismatch");
+            if(p==null||!c.getPackageName().equals(p.packageName)||code!=candidate.code||!candidate.version.equals(p.versionName)||!UpdateTrust.APP_SIGNER.equals(signer(p)))throw new IllegalArgumentException("The app in this release has the wrong name, version or signature. Nothing was installed.");
             if(!temp.renameTo(dest))throw new IOException("Cannot stage update");return dest;
         }finally{temp.delete();}
     }

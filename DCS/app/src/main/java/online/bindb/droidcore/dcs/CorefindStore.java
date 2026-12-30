@@ -59,6 +59,15 @@ final class CorefindStore {
     static boolean secure(Context c){KeyguardManager k=c.getSystemService(KeyguardManager.class);return k!=null&&k.isDeviceSecure();}
     static boolean lockEnabled(Context c){return admin(c)&&secure(c);}
     static boolean notifications(Context c){NotificationManager n=c.getSystemService(NotificationManager.class);if(n==null||!n.areNotificationsEnabled())return false;if(android.os.Build.VERSION.SDK_INT>=26){android.app.NotificationChannel ch=n.getNotificationChannel("corefind_device");if(ch!=null&&ch.getImportance()==NotificationManager.IMPORTANCE_NONE)return false;}return true;}
+    /** Matches what the account service accepts. */
+    static boolean supported(){return android.os.Build.VERSION.SDK_INT>=30&&android.os.Build.VERSION.SDK_INT<=37;}
+    static String phoneName(){
+        String maker=android.os.Build.MANUFACTURER,model=android.os.Build.MODEL;
+        if(model.toLowerCase(java.util.Locale.ROOT).startsWith(maker.toLowerCase(java.util.Locale.ROOT)))return model;
+        return maker.isEmpty()||maker.equalsIgnoreCase("unknown")?model:Character.toUpperCase(maker.charAt(0))+maker.substring(1)+" "+model;
+    }
+    /** True after the first request, because Android ignores repeated ones and settings are needed. */
+    static boolean askedNotifications(Context c){SharedPreferences q=c.getSharedPreferences("dc_prompts",Context.MODE_PRIVATE);boolean asked=q.getInt("notifications",0)>=2;q.edit().putInt("notifications",q.getInt("notifications",0)+1).apply();return asked;}
     static void removeAdmin(Context c){DevicePolicyManager d=c.getSystemService(DevicePolicyManager.class);if(d!=null&&d.isAdminActive(adminComponent(c)))d.removeActiveAdmin(adminComponent(c));}
     static void localStop(Context c){new CorefindStore(c).clear();c.stopService(new Intent(c,CorefindService.class));removeAdmin(c);}
     static void stopAndUnenroll(Context c){
@@ -66,6 +75,6 @@ final class CorefindStore {
         try{if(s.active())token=s.token();}catch(Exception ignored){}
         // Stop locally first even if the server is unreachable. The website can remove a stale device.
         localStop(c);
-        if(token!=null)try{AccountApi.request(AccountApi.BASE_URL,"/v1/corefind/unenroll",new JSONObject(),token);}catch(Exception ignored){}
+        if(token!=null)try{AccountApi.request("/v1/corefind/unenroll",new JSONObject(),token);}catch(Exception ignored){}
     }
 }

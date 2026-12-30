@@ -15,9 +15,8 @@ import org.json.JSONObject;
 
 final class AccountStore {
  private static final String ALIAS="dcs-account-token-v1";
- private final SharedPreferences p;
- AccountStore(Context c){p=c.getSharedPreferences("dcs_account",Context.MODE_PRIVATE);}
- String endpoint(){return AccountApi.BASE_URL;}
+ private final Context context;private final SharedPreferences p;
+ AccountStore(Context c){context=c.getApplicationContext();p=c.getSharedPreferences("dcs_account",Context.MODE_PRIVATE);}
  String name(){return p.getString("display_name","");}
  String username(){return p.getString("username","");}
  String id(){return p.getString("id","");}
@@ -28,12 +27,18 @@ final class AccountStore {
   KeyGenerator gen=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
   gen.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());return gen.generateKey();
  }
- void save(String endpoint, JSONObject response) throws Exception {
-  AccountApi.endpoint(endpoint); JSONObject a=response.getJSONObject("account");String token=response.getString("token");
+ /** Call the account service as the signed-in user. An ended session signs this phone out locally. */
+ JSONObject call(String path,JSONObject body) throws Exception {
+  try{return AccountApi.request(path,body,token());}
+  catch(AccountApi.ApiError e){if(e.status==401){clear();CoreProvider.changed(context);}throw e;}
+ }
+ long expires(){return p.getLong("expires",0);}
+ void save(JSONObject response) throws Exception {
+  JSONObject a=response.getJSONObject("account");String token=response.getString("token");
   if(!token.matches("[A-Za-z0-9_-]{43}"))throw new IllegalArgumentException("Invalid server session");
   long ttl=response.getLong("expires_in");if(ttl<1||ttl>604800)throw new IllegalArgumentException("Invalid session expiry");
   Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key());byte[] encrypted=c.doFinal(token.getBytes(StandardCharsets.UTF_8));
-  if(!p.edit().putString("endpoint",endpoint).putString("id",a.getString("id")).putString("username",a.getString("username")).putString("display_name",a.getString("display_name")).putString("token",Base64.encodeToString(encrypted,Base64.NO_WRAP)).putString("iv",Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).putLong("expires",System.currentTimeMillis()+ttl*1000).commit())throw new IllegalStateException("Could not save account");
+  if(!p.edit().putString("endpoint",AccountApi.BASE_URL).putString("id",a.getString("id")).putString("username",a.getString("username")).putString("display_name",a.getString("display_name")).putString("token",Base64.encodeToString(encrypted,Base64.NO_WRAP)).putString("iv",Base64.encodeToString(c.getIV(),Base64.NO_WRAP)).putLong("expires",System.currentTimeMillis()+ttl*1000).commit())throw new IllegalStateException("Could not save account");
  }
  String token() throws Exception {
   if(!active())throw new IllegalStateException("Session expired. Sign in again.");
@@ -48,7 +53,7 @@ final class AccountStore {
   if(!id().equals(account.optString("id")))throw new SecurityException("Account identity mismatch");
   p.edit().putString("display_name",account.optString("display_name")).putString("username",account.optString("username")).apply();
  }
- void clear(){String endpoint=endpoint();p.edit().clear().putString("endpoint",endpoint).commit();}
+ void clear(){p.edit().clear().commit();}
  void eraseRevokedCredentials() throws Exception {
   if(!p.edit().clear().commit())throw new IllegalStateException("Could not clear the local account session");
   KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);

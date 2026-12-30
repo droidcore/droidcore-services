@@ -1,0 +1,10 @@
+<resources>
+    <color name="dc_bg">@android:color/system_surface_container_low_dark</color>
+    <color name="dc_surface">@android:color/system_surface_bright_dark</color>
+    <color name="dc_field">@android:color/system_surface_container_highest_dark</color>
+    <color name="dc_text">@android:color/system_on_surface_dark</color>
+    <color name="dc_secondary">@android:color/system_on_surface_variant_dark</color>
+    <color name="dc_primary">@android:color/system_primary_dark</color>
+    <color name="dc_on_primary">@android:color/system_on_primary_dark</color>
+    <color name="dc_error">#FFB4AB</color>
+</resources>

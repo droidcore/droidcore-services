@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -10,25 +11,38 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <permission android:name="online.bindb.droidcore.dcs.permission.READ_CORE" android:protectionLevel="signature" />
     <uses-permission android:name="online.bindb.droidcore.dcs.permission.READ_CORE" />
+    <queries>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="fdroidrepos" /></intent>
+    </queries>
     <application android:allowBackup="false" android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:label="DroidCore Services" android:icon="@drawable/ic_dcs" android:theme="@style/AppTheme" android:supportsRtl="true">
-        <activity android:name=".SetupActivity" android:exported="false" android:label="DroidCore setup" />
-        <activity android:name=".SelfDestructActivity" android:exported="false" android:label="Remove DroidCore" />
-        <activity android:name=".UpdateActivity" android:exported="false" android:label="DroidCore updates" />
+        <activity android:name=".SetupActivity" android:exported="false" android:label="@string/setup_title" />
+        <activity android:name=".SelfDestructActivity" android:exported="false" android:label="@string/remove_title" />
+        <activity android:name=".UpdateActivity" android:exported="false" android:label="@string/updates_title" />
         <provider android:name=".UpdateFileProvider" android:authorities="online.bindb.droidcore.dcs.update" android:exported="false" android:grantUriPermissions="true" />
         <service android:name=".UpdateJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
-        <activity android:name=".LostModeActivity" android:exported="false" android:label="DroidCore Lock"/>
-        <activity android:name=".ActivationScannerActivity" android:exported="false" android:screenOrientation="portrait" android:label="Scan activation ticket"/>
-        <activity android:name=".CorefindActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
-        <receiver android:name=".CorefindAdmin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true" android:label="DroidCore screen lock" android:description="@string/corefind_admin_description">
+        <activity android:name=".LostModeActivity" android:exported="false" android:label="@string/lost_title" />
+        <activity android:name=".RemovalCodeActivity" android:exported="false" android:label="@string/removal_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CorefindEnrollActivity" android:exported="false" android:label="@string/corefind_turn_on" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ActivationScannerActivity" android:exported="false" android:screenOrientation="portrait" android:label="@string/scan_title"/>
+        <activity android:name=".CorefindActivity" android:exported="false" android:label="@string/corefind_title" android:windowSoftInputMode="adjustResize"/>
+        <receiver android:name=".CorefindAdmin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true" android:label="@string/admin_label" android:description="@string/corefind_admin_description">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/corefind_admin"/>
             <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
         </receiver>
-        <receiver android:name=".CorefindBoot" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+        <receiver android:name=".CorefindBoot" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
         <service android:name=".CorefindService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enrolled lost-device remote ring and screen lock with visible ongoing notification"/>
         </service>
-        <activity android:name=".StoreActivity" android:exported="false" />
-        <activity android:name=".AccountActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".StoreActivity" android:exported="false" android:label="@string/store_title" />
+        <activity android:name=".ProfileActivity" android:exported="false" android:label="@string/profile_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".AccountInfoActivity" android:exported="false" android:label="@string/account_info_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/security_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".SessionsActivity" android:exported="false" android:label="@string/sessions_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".PrivacyActivity" android:exported="false" android:label="@string/privacy_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DeleteAccountActivity" android:exported="false" android:label="@string/delete_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ServicesActivity" android:exported="false" android:label="@string/services_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".LicensesActivity" android:exported="false" android:label="@string/licenses_title" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".AccountActivity" android:exported="false" android:label="@string/account_title" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MainActivity" android:exported="true" android:label="@string/dc_settings_title">
             <intent-filter><action android:name="com.android.settings.action.IA_SETTINGS"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.homepage"/>

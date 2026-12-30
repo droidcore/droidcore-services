@@ -1,0 +1,16 @@
+<resources>
+    <!-- The platform theme, so dialogs, switches and progress match this Android version. -->
+    <style name="AppTheme" parent="android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@color/dc_primary</item>
+        <item name="android:colorBackground">@color/dc_bg</item>
+        <item name="android:windowBackground">@color/dc_bg</item>
+        <item name="android:textColorPrimary">@color/dc_text</item>
+        <item name="android:textColorSecondary">@color/dc_secondary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowLightStatusBar">@bool/dc_light</item>
+        <item name="android:windowLightNavigationBar">@bool/dc_light</item>
+    </style>
+</resources>
