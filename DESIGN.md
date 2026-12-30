@@ -1,0 +1,119 @@
+# DroidCore design system
+
+DroidCore lives inside Android Settings, so it should look like the Settings app on the same device. Android's own conventions win over any external design guidance.
+
+Measurements come from AOSP `SettingsLib` (`SettingsTheme` and `CollapsingToolbarBaseActivity`, lineage-24.0). No AOSP code or artwork is copied.
+
+## Principles
+
+1. **Match the platform version.** Flat rows through Android 15, grouped surfaces from Android 16, because that is what Settings does.
+2. **Show real state.** A summary reports what the phone or server last confirmed. If something is unknown, say so.
+3. **One decision at a time.** Sensitive actions get their own screen or a confirmation that names the consequence.
+4. **Plain words.** Say "Sign out this device", not "Revoke session". No server addresses or protocol names in ordinary flows, except the repository details a person has to copy.
+
+## Color
+
+Components use roles, never literal colors.
+
+| Role | Android 7–11 light / dark | Android 12–13 | Android 14+ |
+| --- | --- | --- | --- |
+| `dc_bg` page | `#FBFDF8` / `#101411` | `system_neutral1_10` / `900` | `system_surface_*`, or `system_surface_container_*` on 16+ |
+| `dc_surface` grouped rows, fields | `#EFF2EC` / `#1C211D` | `system_neutral2_50` / `800` | `system_surface_container_*`, or `system_surface_bright_*` on 16+ |
+| `dc_text` | `#191D1A` / `#E1E3DE` | `system_neutral1_900` / `100` | `system_on_surface_*` |
+| `dc_secondary` | `#414942` / `#C1C9C0` | `system_neutral2_700` / `200` | `system_on_surface_variant_*` |
+| `dc_primary` | `#176C3E` / `#86DFA4` | `system_accent1_600` / `200` | `system_primary_*` |
+| `dc_error` | `#BA1A1A` / `#FFB4AB` | same | same |
+
+The static palette is the DroidCore green. Android 12 and later follow the wallpaper instead. The green robot-and-gear logo keeps its own colors everywhere and is the only fixed brand element.
+
+Color never carries meaning alone: errors also have an icon and text.
+
+## Type
+
+Platform font only.
+
+| Use | Size |
+| --- | --- |
+| Page title, expanded | 36sp |
+| Page title, collapsed | 20sp |
+| Row title | 20sp on Android 12–15, 16sp otherwise |
+| Row summary, body | 14sp |
+| Category label | 14sp, primary color |
+| Button | 14sp medium |
+
+All text uses `sp`, wraps, and has no fixed height.
+
+## Spacing and shape
+
+| Token | Value |
+| --- | --- |
+| Row inset | 24dp, or 16dp before Android 12 and inside Android 16 groups |
+| Row icon | 24dp in a 40dp column |
+| Row minimum height | 72dp with a summary, 56dp without |
+| Touch target | at least 48dp |
+| Content width | at most 720dp, centered on large screens |
+| Group corners (Android 16+) | 20dp outside, 4dp between rows, 2dp gap |
+| Field corners | 4dp |
+| Button shape | full pill |
+
+No shadows, gradients, or cards inside cards. A row is not a card: before Android 16 it has no background, and from 16 it is one segment of its group.
+
+## Android components
+
+| Component | Rules |
+| --- | --- |
+| Page | Back button, large title that collapses on scroll, one scrolling column, content under the system bars with correct insets |
+| Category | Groups related rows. Never used for a single obvious row |
+| Row | Icon, title, optional summary. The whole row is the target. No chevrons, as in Settings |
+| Switch row | Only for something that turns on or off immediately. Announced as one control |
+| Info row | Not clickable and not focusable as a button |
+| Button | One filled button per screen. Others are text buttons. Destructive buttons use the error color |
+| Field | Visible label, autofill hint, error text below the field and announced |
+| Banner | Icon plus text for errors, offline and success. A polite live region |
+| Progress | Thin indeterminate bar under the toolbar. Existing content stays visible |
+| Dialog | The platform `AlertDialog`. Title asks the question, buttons name the action |
+
+### States
+
+Every screen that loads data handles all of these: loading, content, empty, offline, signed out, expired session, not available on this server, and error with a retry.
+
+Screens rebuild only when their state changes. Returning to a screen keeps its scroll position and accessibility focus and never repeats a server action.
+
+## Navigation
+
+```text
+DroidCore Settings
+├── DroidCore Account
+│   ├── Profile
+│   ├── Account information
+│   ├── Password & security
+│   ├── Signed-in devices
+│   └── Sign out
+├── Store
+├── Corefind
+├── Privacy & permissions
+└── DroidCore Services
+```
+
+- The entry is a Settings tile. DroidCore has no launcher icon.
+- Signed out, the first item is sign-in. Store still shows the public repository.
+- Setup has five steps, can be skipped at any step, and stays available from DroidCore Settings. It never replaces Android's Setup Wizard.
+
+## Website
+
+The account website is the companion to these screens and uses the same names, order and green static palette.
+
+- Seven real tabs, each with its own address: Overview, Personal information, Security, Devices, Store, Privacy, About.
+- Side navigation from 900px, scrolling top tabs below that.
+- Sections are separated by space and hairlines, not boxes.
+- System font, 16px body, 44px minimum targets.
+- Destructive actions use a native `<dialog>` that asks for the password.
+- Motion is limited to color changes under 150ms and is off with `prefers-reduced-motion`.
+
+## Accessibility
+
+- Contrast at least 4.5:1 for text and 3:1 for controls and focus rings.
+- Works at 200% font size, in landscape and with a keyboard.
+- Every icon-only control has a label. Decorative icons are hidden from TalkBack.
+- Status changes are announced without moving focus.
+- Animations follow the system animator setting.
